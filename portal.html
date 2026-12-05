@@ -171,7 +171,7 @@ body{background:var(--bg);color:var(--fg);font-family:var(--body);overflow:hidde
 #askM .btn.pri{font-size:16px;padding:12px 20px}
 /* окна: установка, вход по PIN, правка планет */
 .mdl{position:fixed;inset:0;z-index:12;display:none;align-items:flex-end;justify-content:center;background:rgba(2,3,10,.6);padding:0}
-.mdl.on{display:flex} #lkM [hidden]{display:none!important}
+.mdl.on{display:flex} #glk{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;background:#03040c;padding:16px} #glk[hidden]{display:none} #glk .mp{border-radius:22px;max-width:420px;width:100%} #lkM [hidden]{display:none!important}
  #setM{background:none;pointer-events:none} #setM .mp{pointer-events:auto;background:rgba(0,14,6,.28);border-color:rgba(61,255,143,.45);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);font-family:'Roboto Mono',ui-monospace,monospace;color:#7dffb4;text-shadow:0 0 6px rgba(0,255,106,.7)}
 #setM .mp p,#setM .ed-h,#setM .mp h3{color:#5fe89a;font-family:inherit} #setM .mp h3{color:#9dffc4} #setM .btn{font-family:inherit;color:#b6ffd2;background:rgba(0,30,12,.35);border-color:rgba(61,255,143,.5)} #setM .btn.pri{background:rgba(61,255,143,.25);border-color:#3dff8f;box-shadow:0 0 14px rgba(61,255,143,.45)} #setM .x{color:#7dffb4;border-color:rgba(61,255,143,.5)}
 .mp{width:min(480px,100%);max-height:88vh;overflow-y:auto;background:#10142c;border:1px solid var(--line);border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px));color:var(--fg)}
@@ -279,6 +279,7 @@ body.kedit #cap,body.kedit #nav,body.kedit #back,body.kedit #side{display:none!i
   <div class="kd-row kd-end"><button class="btn" id="kSch" type="button">Схема</button><button class="btn" id="kUndo" type="button">Отменить всё</button><button class="btn" id="kOut" type="button">Выйти</button><button class="btn pri" id="kSave" type="button">Сохранить для всех</button></div>
 </aside>
 <div id="pgM" class="mdl" role="dialog" aria-modal="true" aria-label="Страница планеты"><div class="mp pg"><h3><span id="pgT"></span><button class="x" type="button" data-x>✕</button></h3><iframe id="pgF" title="Страница планеты" sandbox="allow-scripts allow-popups allow-forms"></iframe></div></div>
+<div id="glk" role="dialog" aria-modal="true" aria-label="Портал по паролю" hidden><form class="mp" id="glkF"><h3>🔒 Портал</h3><p>Портал пока открыт только для своих. Введите пароль.</p><input id="glkP" type="password" autocomplete="current-password" placeholder="Пароль"><p id="glkE" class="kn" style="color:#fca5a5;min-height:1.2em"></p><div class="bar"><button class="btn pri" type="submit" id="glkGo">Войти</button></div></form></div>
 <div id="lkM" class="mdl" role="dialog" aria-modal="true" aria-label="Планета по паролю"><div class="mp"><h3>🔒 <span id="lkT"></span><button class="x" type="button" data-x>✕</button></h3><p>Эта планета только для своих. Введите пароль.</p><input id="lkP" type="password" autocomplete="current-password" placeholder="Пароль"><p id="lkE" class="kn" style="color:#fca5a5;min-height:1.2em"></p><div class="bar"><button class="btn pri" type="button" id="lkGo">Войти</button></div><div class="bar" id="lkO" hidden><a class="btn pri" id="lkA" target="_blank" rel="noopener">Открыть ›</a></div></div></div>
 <div id="zm"><button id="zIn" type="button" aria-label="Ближе">+</button><button id="zOut" type="button" aria-label="Дальше">−</button></div>
 <button id="tL" class="turn" type="button" aria-label="Повернуться влево">‹</button><button id="tR" class="turn" type="button" aria-label="Повернуться вправо">›</button>
@@ -342,6 +343,7 @@ function absToOff(N){ var by={}; N.forEach(function(n){ by[n.id]=n; });
 function num(v,d,a,b){ v=+v; if(!isFinite(v)) v=d; return Math.max(a,Math.min(b,v)); }
 function safeUrl(u){ u=String(u||'').trim().slice(0,500); return /^https:\/\/[^\s"'<>]+$/.test(u)||/^[\w\-]+\.(html|webp|png|jpg|jpeg)$/.test(u)?u:''; } /* только полный адрес https:// или свой файл портала (например zaglushka.html) */
 function cleanMap(x){ var M={v:2,nodes:[],links:[]}, seen={}; if(!x||!Array.isArray(x.nodes)) return null;
+  if(/^[0-9a-f]{64}$/.test(x.lock)) M.lock=x.lock; /* 05.12.2026 пароль на весь портал: тоже только отпечаток */
   x.nodes.slice(0,150).forEach(function(n){ if(!n||typeof n!=='object') return; var id=String(n.id||'').replace(/[^\w\-]/g,'').slice(0,24); if(!id||seen[id]) return; seen[id]=1;
     var D=n.t==='s'?DEF_S:DEF_P, m={id:id,t:D.t,n:String(n.n==null?'Без названия':n.n).slice(0,48),from:n.from?String(n.from):null,url:movedUrl(safeUrl(n.url)),html:String(n.html||'').slice(0,20000),img:safeUrl(n.img),
       sz:num(n.sz,D.sz,.3,7),c:/^#[0-9a-f]{6}$/i.test(n.c)?n.c:D.c,glow:num(n.glow,D.glow,0,1.6),on:n.on!==false,shut:!!n.shut,bend:num(n.bend,D.bend,-1,1)};
@@ -368,7 +370,7 @@ function mapOf(CFG){ var M=CFG&&cleanMap(CFG); if(M) return M; M=defMap(); if(!C
       var k=i+1, nn=Pn(id,String(d.cap||d.n||'Создаётся проект').slice(0,48),null,null,{c:i?'#94a3b8':'#a78bfa',sz:1.4,off:[Math.cos(k*2.1)*(46+k*4),Math.sin(k*1.3)*16,-150-k*14]}); delete nn.p; M.nodes.splice(M.nodes.length-1,0,nn); }); }
   return M; }
 /* для сервера: только то, что отличается от обычного, числа короче - запись получается маленькой */
-function packMap(M){ return JSON.stringify({v:2,nodes:M.nodes.map(function(n){ var D=n.t==='s'?DEF_S:DEF_P, o={id:n.id,n:n.n};
+function packMap(M){ return JSON.stringify({v:2,lock:M.lock||undefined,nodes:M.nodes.map(function(n){ var D=n.t==='s'?DEF_S:DEF_P, o={id:n.id,n:n.n};
     Object.keys(n).forEach(function(k){ if(k==='id'||k==='n'||k[0]==='_') return; /* _o0, _d0 - откуда гость начал тянуть, не сохраняем */ var v=n[k]; if(typeof v==='number') v=+v.toFixed(2); if(Array.isArray(v)) v=v.map(function(q){ return +(+q).toFixed(1); });
       if(D[k]!==undefined&&D[k]===v&&k!=='t') return; if(k==='t'&&v==='p') return; if(v===''||v==null) return; o[k]=v; }); return o; }),links:M.links}); }
 /* ===== 14.11.2026 портал из крупных планет: на экране только миры, всё мелкое - внутри своей планеты.
@@ -823,7 +825,7 @@ function moiApply(){ var x=moiGet(); if(!x) return; var P=x.p||{};
   if(x.b){ SHUT={}; TUCK={}; (x.b.s||[]).forEach(function(id){ if(byIdM(id)) SHUT[id]=1; }); (x.b.t||[]).forEach(function(id){ if(byIdM(id)) TUCK[id]=1; }); moiBox=true; } }
 /* что собрано у всех (галочка в правке) - строкой, чтобы сравнивать */
 function shutKey(M){ return (M&&M.nodes||[]).filter(function(m){ return m&&m.shut; }).map(function(m){ return m.id; }).sort().join(','); }
-function toShared(){ MAP=simplify(cleanMap(JSON.parse(SHARED))); SHUT={}; TUCK={}; MAP.nodes.forEach(function(m){ if(m.shut) SHUT[m.id]=1; }); moiBox=false; }
+function toShared(){ setTimeout(glkCheck,0); MAP=simplify(cleanMap(JSON.parse(SHARED))); SHUT={}; TUCK={}; MAP.nodes.forEach(function(m){ if(m.shut) SHUT[m.id]=1; }); moiBox=false; }
 function moiTouch(box){ if(EDW) return; if(box) moiBox=true; moiD=true; moiUI(''); }
 var moiEl=document.getElementById('moi'), moiTm=0;
 function moiUI(t){ var on=!EDW&&(moiD||!!t); document.getElementById('moiS').hidden=!moiD; document.getElementById('moiX').hidden=!moiD; document.getElementById('moiT').textContent=t||''; moiEl.classList.toggle('on',on); clearTimeout(moiTm); if(t&&!moiD) moiTm=setTimeout(function(){ moiEl.classList.remove('on'); },2500); }
@@ -1001,6 +1003,14 @@ var warp=document.getElementById('warp'), supEl=document.getElementById('sup');
 /* 28.11.2026 планета по паролю (m.lock - отпечаток пароля). Пароль один раз на устройстве: верный запоминаем отпечатком в localStorage */
 function lkHash(pw){ return crypto.subtle.digest('SHA-256',new TextEncoder().encode('portal-lock:'+pw)).then(function(b){ return Array.prototype.map.call(new Uint8Array(b),function(x){ return ('0'+x.toString(16)).slice(-2); }).join(''); }); }
 function lkOk(m){ if(!m||!m.lock) return true; try{ return localStorage.getItem('portal_lk_'+m.id)===m.lock; }catch(e){ return false; } }
+/* 05.12.2026 пароль на весь портал (MAP.lock): пока портал не опубликован для всех. Окно закрывает весь экран до карты; верный пароль запоминается на устройстве.
+   Ставит и снимает владелец в правке карты (по PIN), действует после "Сохранить для всех". Защита от случайных гостей: код страницы открыт, от знающего человека она не спасёт */
+var glk=document.getElementById('glk');
+function glkCheck(){ var ok=true; if(MAP.lock&&!EDW){ try{ ok=localStorage.getItem('portal_lk__all')===MAP.lock; }catch(e){ ok=false; } } if(glk.hidden===ok) return; glk.hidden=ok; if(!ok) setTimeout(function(){ document.getElementById('glkP').focus(); },50); }
+document.getElementById('glkF').addEventListener('submit',function(e){ e.preventDefault(); var P=document.getElementById('glkP'), E=document.getElementById('glkE'), G=document.getElementById('glkGo'); if(!P.value) return; G.disabled=true;
+  lkHash(P.value).then(function(h){ G.disabled=false; P.value=''; if(h!==MAP.lock){ E.textContent='Пароль не подошёл'; P.focus(); return; } E.textContent=''; try{ localStorage.setItem('portal_lk__all',h); }catch(e2){} glk.hidden=true; })
+    .catch(function(){ G.disabled=false; E.textContent='Этот браузер не умеет проверять пароль'; }); });
+glkCheck();
 var lkM=document.getElementById('lkM');
 function lkAsk(m,ok){ var P=document.getElementById('lkP'), E=document.getElementById('lkE'), G=document.getElementById('lkGo'), O=document.getElementById('lkO'), A=document.getElementById('lkA');
   document.getElementById('lkT').textContent=m.n; P.value=''; E.textContent=''; O.hidden=true; G.parentNode.hidden=false; G.disabled=false; lkM.classList.add('on'); setTimeout(function(){ P.focus(); },50);
@@ -1465,7 +1475,11 @@ function kForm(){ var h='', m=kNode(); kHint('');
     if($k('kIns')) $k('kIns').onclick=function(){ var nn=Object.assign({},DEF_P,{id:uid(),n:'Новая планета',from:b.from,c:'#a78bfa',off:b.off.map(function(q){ return +(q/2).toFixed(1); })}); b.off=nn.off.slice(); b.from=nn.id; MAP.nodes.push(nn); rebuild(); kDirty(); kPick(byId[nn.id]); kHint('Новая планета встала посередине нити. "'+esc(b.n)+'" держится уже за неё.'); };
     if($k('kUl')) $k('kUl').onclick=function(){ var L=kThr.lk; MAP.links=MAP.links.filter(function(q){ return q!==L&&!(q[0]===L[0]&&q[1]===L[1]); }); kThr=null; rebuild(); kDirty(); kForm(); };
     return; }
-  if(!m){ kF.innerHTML='<p class="kn">Нажмите на планету или спутник, чтобы настроить. Выбранную планету можно тянуть пальцем. Нажмите на нить, чтобы вставить в неё планету или изменить изгиб. Двумя пальцами - ближе, дальше, поворот. Кнопка "Включить 3D" вверху - посмотреть в объёме.</p>'; return; }
+  if(!m){ kF.innerHTML='<p class="kn">Нажмите на планету или спутник, чтобы настроить. Выбранную планету можно тянуть пальцем. Нажмите на нить, чтобы вставить в неё планету или изменить изгиб. Двумя пальцами - ближе, дальше, поворот. Кнопка "Включить 3D" вверху - посмотреть в объёме.</p>'+
+    '<div class="kf"><span>Пароль на весь портал '+(MAP.lock?'(стоит 🔒)':'(нет - открыт всем)')+'</span><div class="k2"><input type="password" id="kGl" autocomplete="new-password" placeholder="'+(MAP.lock?'новый пароль':'пароль')+'"><button class="btn" type="button" id="kGlS">Поставить</button></div>'+(MAP.lock?'<button class="btn" type="button" id="kGlX">Снять пароль</button>':'')+'</div>';
+    $k('kGlS').onclick=function(){ var v=$k('kGl').value; if(v.length<4){ kHint('Пароль - хотя бы 4 знака'); return; } lkHash(v).then(function(h){ MAP.lock=h; try{ localStorage.setItem('portal_lk__all',h); }catch(e){} kDirty(); kForm(); kHint('Пароль на портал поставлен. Чтобы он заработал у всех, нажмите "Сохранить для всех".'); }).catch(function(){ kHint('Этот браузер не умеет ставить пароль'); }); };
+    if($k('kGlX')) $k('kGlX').onclick=function(){ delete MAP.lock; kDirty(); kForm(); kHint('Пароль с портала снят. Чтобы это заработало у всех, нажмите "Сохранить для всех".'); };
+    return; }
   var ks=kidsM(m.id), lk=lookOf(m), pars=holdersM(m), fixed=m.id==='spektr'||m.id==='nastr';
   var what={center:'Спектр - планета со ссылкой',group:'MAX - группы на полках',support:'Поддержать проект',set:'Настройки портала',dash:'Планета со ссылкой',hub:'Планета-хранилище',idea:'Пустая планета (ничего не держит, ссылки нет)',link:'Спутник',off:'Не горит'}[lk];
   h+='<h4>'+(m.t==='s'?(lk==='hub'?'Спутник-коробочка (держит '+ks.length+')':lk==='link'?'Спутник'+(m.url||m.html?' со ссылкой':''):'Спутник: '+esc(what)):esc(what))+'</h4>';
@@ -1651,7 +1665,7 @@ function frame(){ if(document.hidden){ asleep=true; return; } var rdt=clock.getD
   if(inside.visible&&!fly&&(st==='node'||st==='over')){ farP.getWorldPosition(v); v.project(C); var fon=v.z<1&&Math.abs(v.x)<1&&Math.abs(v.y)<1; farL.style.opacity=fon?1:0; farL.style.pointerEvents=fon?'auto':'none';
     if(fon) farL.style.transform='translate('+((v.x*.5+.5)*innerWidth)+'px,'+((-v.y*.5+.5)*innerHeight+26)+'px) translate(-50%,0)'; } else { farL.style.opacity=0; farL.style.pointerEvents='none'; }
   requestAnimationFrame(frame); }
-if(/[?&]dbg/.test(location.search)) window.__dbg={comet:function(){ TRAILS[3].t=0; },seen:function(){ return introSeen; },camP:camP,S:S,gate:gate,tap:function(id){ tapNode(id); },st:function(){ return st; },map:function(){ return MAP; },info:function(){ return {st:st,cur:cur&&cur.id,sel:sel&&sel.id,aim:aim&&aim.id,kind:byId.kursy&&byId.kursy.kind}; },cam:function(){ return [camP.x,camP.y,camP.z,ovR]; },ks:function(){ return kSel; },mv:function(id,x,y){ kMove(byId[id],x,y); },kd:function(){ return !!kdrag; },k:function(id){ return byId[id]&&byId[id].k; },
+if(/[?&]dbg/.test(location.search)) window.__dbg={lock:function(pw){ return lkHash(pw).then(function(h){ MAP.lock=h; glkCheck(); }); },comet:function(){ TRAILS[3].t=0; },seen:function(){ return introSeen; },camP:camP,S:S,gate:gate,tap:function(id){ tapNode(id); },st:function(){ return st; },map:function(){ return MAP; },info:function(){ return {st:st,cur:cur&&cur.id,sel:sel&&sel.id,aim:aim&&aim.id,kind:byId.kursy&&byId.kursy.kind}; },cam:function(){ return [camP.x,camP.y,camP.z,ovR]; },ks:function(){ return kSel; },mv:function(id,x,y){ kMove(byId[id],x,y); },kd:function(){ return !!kdrag; },k:function(id){ return byId[id]&&byId[id].k; },
   scr:function(id){ var n=byId[id]; if(!n) return null; n.g.getWorldPosition(v); v.project(C); return [(v.x*.5+.5)*innerWidth,(-v.y*.5+.5)*innerHeight,v.z]; }};
 try{ inside.visible=true; R.compile(S,C); }catch(e){} inside.visible=false;
 /* прогрев: пока печатается начало, картинки планет по одной за кадр уходят в видеокарту, а потом вся сцена один раз рисуется "вхолостую" в крошечный кадр.
