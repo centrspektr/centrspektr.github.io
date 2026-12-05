@@ -171,7 +171,7 @@ body{background:var(--bg);color:var(--fg);font-family:var(--body);overflow:hidde
 #askM .btn.pri{font-size:16px;padding:12px 20px}
 /* окна: установка, вход по PIN, правка планет */
 .mdl{position:fixed;inset:0;z-index:12;display:none;align-items:flex-end;justify-content:center;background:rgba(2,3,10,.6);padding:0}
-.mdl.on{display:flex} #lkM [hidden]{display:none!important}
+.mdl.on{display:flex} #glk{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;background:#03040c;padding:16px} #glk[hidden]{display:none} #glk .mp{border-radius:22px;max-width:420px;width:100%} #lkM [hidden]{display:none!important}
  #setM{background:none;pointer-events:none} #setM .mp{pointer-events:auto;background:rgba(0,14,6,.28);border-color:rgba(61,255,143,.45);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);font-family:'Roboto Mono',ui-monospace,monospace;color:#7dffb4;text-shadow:0 0 6px rgba(0,255,106,.7)}
 #setM .mp p,#setM .ed-h,#setM .mp h3{color:#5fe89a;font-family:inherit} #setM .mp h3{color:#9dffc4} #setM .btn{font-family:inherit;color:#b6ffd2;background:rgba(0,30,12,.35);border-color:rgba(61,255,143,.5)} #setM .btn.pri{background:rgba(61,255,143,.25);border-color:#3dff8f;box-shadow:0 0 14px rgba(61,255,143,.45)} #setM .x{color:#7dffb4;border-color:rgba(61,255,143,.5)}
 .mp{width:min(480px,100%);max-height:88vh;overflow-y:auto;background:#10142c;border:1px solid var(--line);border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px));color:var(--fg)}
@@ -247,7 +247,7 @@ body.kedit #cap,body.kedit #nav,body.kedit #back,body.kedit #side{display:none!i
 <button id="snd" type="button" aria-label="Голос-проводник" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="w" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/></svg></button>
 <button id="lstB" type="button" aria-label="Все планеты списком"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1"/><circle cx="3.5" cy="12" r="1"/><circle cx="3.5" cy="18" r="1"/></svg><span>Список</span></button>
 <div id="lst" role="dialog" aria-label="Все планеты списком"><div class="atin"><h2>Все планеты</h2><p>Нажми - и сайт откроется</p><div class="lg" id="lstL"></div><button class="btn" id="lstBack" type="button">← Назад в портал</button></div></div>
-<div id="labels"><button id="farL" class="lb idea" type="button">Портал</button></div>
+<div id="labels"><button id="farL" class="lb idea" type="button" style="display:none">Портал</button></div>
 <div id="side" aria-label="Что держит планета"></div>
 <div id="moi" aria-live="polite"><button id="moiS" type="button">💾 Сохранить</button><button id="moiX" class="x2" type="button">Как было</button><small id="moiT"></small></div>
 <div id="cap" aria-live="polite"><h2 id="capT"></h2><p id="capP"></p></div>
@@ -279,6 +279,7 @@ body.kedit #cap,body.kedit #nav,body.kedit #back,body.kedit #side{display:none!i
   <div class="kd-row kd-end"><button class="btn" id="kSch" type="button">Схема</button><button class="btn" id="kUndo" type="button">Отменить всё</button><button class="btn" id="kOut" type="button">Выйти</button><button class="btn pri" id="kSave" type="button">Сохранить для всех</button></div>
 </aside>
 <div id="pgM" class="mdl" role="dialog" aria-modal="true" aria-label="Страница планеты"><div class="mp pg"><h3><span id="pgT"></span><button class="x" type="button" data-x>✕</button></h3><iframe id="pgF" title="Страница планеты" sandbox="allow-scripts allow-popups allow-forms"></iframe></div></div>
+<div id="glk" role="dialog" aria-modal="true" aria-label="Портал по паролю" hidden><form class="mp" id="glkF"><h3>🔒 Портал</h3><p>Портал пока открыт только для своих. Введите пароль.</p><input id="glkP" type="password" autocomplete="current-password" placeholder="Пароль"><p id="glkE" class="kn" style="color:#fca5a5;min-height:1.2em"></p><div class="bar"><button class="btn pri" type="submit" id="glkGo">Войти</button></div></form></div>
 <div id="lkM" class="mdl" role="dialog" aria-modal="true" aria-label="Планета по паролю"><div class="mp"><h3>🔒 <span id="lkT"></span><button class="x" type="button" data-x>✕</button></h3><p>Эта планета только для своих. Введите пароль.</p><input id="lkP" type="password" autocomplete="current-password" placeholder="Пароль"><p id="lkE" class="kn" style="color:#fca5a5;min-height:1.2em"></p><div class="bar"><button class="btn pri" type="button" id="lkGo">Войти</button></div><div class="bar" id="lkO" hidden><a class="btn pri" id="lkA" target="_blank" rel="noopener">Открыть ›</a></div></div></div>
 <div id="zm"><button id="zIn" type="button" aria-label="Ближе">+</button><button id="zOut" type="button" aria-label="Дальше">−</button></div>
 <button id="tL" class="turn" type="button" aria-label="Повернуться влево">‹</button><button id="tR" class="turn" type="button" aria-label="Повернуться вправо">›</button>
@@ -342,6 +343,7 @@ function absToOff(N){ var by={}; N.forEach(function(n){ by[n.id]=n; });
 function num(v,d,a,b){ v=+v; if(!isFinite(v)) v=d; return Math.max(a,Math.min(b,v)); }
 function safeUrl(u){ u=String(u||'').trim().slice(0,500); return /^https:\/\/[^\s"'<>]+$/.test(u)||/^[\w\-]+\.(html|webp|png|jpg|jpeg)$/.test(u)?u:''; } /* только полный адрес https:// или свой файл портала (например zaglushka.html) */
 function cleanMap(x){ var M={v:2,nodes:[],links:[]}, seen={}; if(!x||!Array.isArray(x.nodes)) return null;
+  if(/^[0-9a-f]{64}$/.test(x.lock)) M.lock=x.lock; /* 05.12.2026 пароль на весь портал: тоже только отпечаток */
   x.nodes.slice(0,150).forEach(function(n){ if(!n||typeof n!=='object') return; var id=String(n.id||'').replace(/[^\w\-]/g,'').slice(0,24); if(!id||seen[id]) return; seen[id]=1;
     var D=n.t==='s'?DEF_S:DEF_P, m={id:id,t:D.t,n:String(n.n==null?'Без названия':n.n).slice(0,48),from:n.from?String(n.from):null,url:movedUrl(safeUrl(n.url)),html:String(n.html||'').slice(0,20000),img:safeUrl(n.img),
       sz:num(n.sz,D.sz,.3,7),c:/^#[0-9a-f]{6}$/i.test(n.c)?n.c:D.c,glow:num(n.glow,D.glow,0,1.6),on:n.on!==false,shut:!!n.shut,bend:num(n.bend,D.bend,-1,1)};
@@ -368,7 +370,7 @@ function mapOf(CFG){ var M=CFG&&cleanMap(CFG); if(M) return M; M=defMap(); if(!C
       var k=i+1, nn=Pn(id,String(d.cap||d.n||'Создаётся проект').slice(0,48),null,null,{c:i?'#94a3b8':'#a78bfa',sz:1.4,off:[Math.cos(k*2.1)*(46+k*4),Math.sin(k*1.3)*16,-150-k*14]}); delete nn.p; M.nodes.splice(M.nodes.length-1,0,nn); }); }
   return M; }
 /* для сервера: только то, что отличается от обычного, числа короче - запись получается маленькой */
-function packMap(M){ return JSON.stringify({v:2,nodes:M.nodes.map(function(n){ var D=n.t==='s'?DEF_S:DEF_P, o={id:n.id,n:n.n};
+function packMap(M){ return JSON.stringify({v:2,lock:M.lock||undefined,nodes:M.nodes.map(function(n){ var D=n.t==='s'?DEF_S:DEF_P, o={id:n.id,n:n.n};
     Object.keys(n).forEach(function(k){ if(k==='id'||k==='n'||k[0]==='_') return; /* _o0, _d0 - откуда гость начал тянуть, не сохраняем */ var v=n[k]; if(typeof v==='number') v=+v.toFixed(2); if(Array.isArray(v)) v=v.map(function(q){ return +(+q).toFixed(1); });
       if(D[k]!==undefined&&D[k]===v&&k!=='t') return; if(k==='t'&&v==='p') return; if(v===''||v==null) return; o[k]=v; }); return o; }),links:M.links}); }
 /* ===== 14.11.2026 портал из крупных планет: на экране только миры, всё мелкое - внутри своей планеты.
@@ -516,8 +518,14 @@ function nebTex(){ return tex(function(x,s){ var f,k,px,py,an,rr,w,g, blob=funct
   x.globalCompositeOperation='source-over';
   for(k=0;k<140;k++){ x.fillStyle='rgba(255,255,255,'+(Math.random()*.6)+')'; x.fillRect(s*(.2+Math.random()*.6),s*(.2+Math.random()*.6),1.3,1.3); } },512); }
 var NEBT=[nebTex(),nebTex(),nebTex()]; /* три рисунка на шесть облаков - меньше памяти */
-var NEB=[[-.6,.35,-1,'190,110,255','90,140,255',420],[.75,-.12,-1,'90,200,255','150,90,255',360],[.15,.62,-.8,'255,120,200','120,110,255',300],[-.95,-.3,-.35,'80,160,255','200,120,255',380],[.9,.4,.25,'160,120,255','255,140,210',340],[0,-.5,1,'120,150,255','190,110,255',420]].map(function(q,i){
-  var sp=new THREE.Sprite(new THREE.SpriteMaterial({map:NEBT[i%3],transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:0})); sp.scale.set(q[5],q[5],1); sp.renderOrder=-1; S.add(sp);
+/* каждое облако - два рисунка газа, которые медленно крутятся навстречу друг другу: форма всё время меняется, цвета переливаются внутри облака.
+   Считает видеокарта: две выборки из картинки на точку, один проход на облако */
+var NEBG=new THREE.PlaneGeometry(1,1);
+function nebMat(i){ return new THREE.ShaderMaterial({uniforms:{a:{value:NEBT[i%3]},b:{value:NEBT[(i+1)%3]},t:{value:0},op:{value:0},h:{value:0}},transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
+  vertexShader:'varying vec2 vU;void main(){vU=uv-.5;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader:'uniform sampler2D a;uniform sampler2D b;uniform float t;uniform float op;uniform float h;varying vec2 vU;vec3 hu(float x){return clamp(abs(fract(x+vec3(0.,.667,.333))*6.-3.)-1.,0.,1.);}vec2 ro(vec2 p,float r){float c=cos(r),s=sin(r);return vec2(p.x*c-p.y*s,p.x*s+p.y*c);}void main(){float A=texture2D(a,ro(vU,t*.02)*.9+.5).a;float B=texture2D(b,ro(vU,-t*.031)*1.15+.5+.04*vec2(sin(t*.11),cos(t*.09))).a;float m=(A*(.3+1.5*B)+A*A*B)*smoothstep(.5,.3,length(vU));vec3 c=mix(hu(h),hu(h+.22),B)*.9+hu(h+.5)*A*B*.5;c=mix(c,vec3(1.),min(1.,m)*.25);gl_FragColor=vec4(c*m*op,1.);}'}); }
+var NEB=[[.55,-.6,-1,'','',470],[-.6,.35,-1,'190,110,255','90,140,255',420],[.75,-.12,-1,'90,200,255','150,90,255',360],[.15,.62,-.8,'255,120,200','120,110,255',300],[-.95,-.3,-.35,'80,160,255','200,120,255',380],[.9,.4,.25,'160,120,255','255,140,210',340],[0,-.5,1,'120,150,255','190,110,255',420]].map(function(q,i){
+  var sp=new THREE.Mesh(NEBG,nebMat(i)); sp.scale.set(q[5],q[5],1); sp.renderOrder=-1; sp.frustumCulled=false; S.add(sp);
   return {sp:sp,d:new THREE.Vector3(q[0],q[1],q[2]).normalize().multiplyScalar(560),s:q[5],ph:i*1.7}; });
 /* созвездия: яркие звёзды, соединённые тонкими линиями; линии медленно проявляются и гаснут */
 var CONS=new THREE.Group(); CONS.renderOrder=-1; S.add(CONS); var CONSL=[];
@@ -530,7 +538,7 @@ var CONS=new THREE.Group(); CONS.renderOrder=-1; S.add(CONS); var CONSL=[];
 /* графика: "Красиво" - всё (звёзд больше, все туманности, чёткость), "Просто" - облегчённо; "Авто" - сам по силе телефона и по скорости кадров */
 var GQ='auto'; try{ GQ=localStorage.getItem('irtysh_gq')||'auto'; }catch(e){}
 function hiQ(){ return GQ==='hi'||(GQ==='auto'&&!LOW&&!(mob&&(navigator.hardwareConcurrency||4)<6)); }
-function applyQ(){ var h=hiQ(); twg.setDrawRange(0,h?TWN:Math.floor(TWN*.4)); NEB.forEach(function(q,i){ q.on=h||i<3; }); if(galG) galG.setDrawRange(0,h?GALN:GALN>>1); CONSL.forEach(function(q,i){ q.on=h||i%2===0; });
+function applyQ(){ var h=hiQ(); twg.setDrawRange(0,h?TWN:Math.floor(TWN*.4)); NEB.forEach(function(q,i){ q.on=h||i<4; }); if(galG) galG.setDrawRange(0,h?GALN:GALN>>1); CONSL.forEach(function(q,i){ q.on=h||i%2===0; });
   R.setPixelRatio(GQ==='auto'&&LOW>=2?.75:Math.min(devicePixelRatio||1,h?(mob?1.75:2):1)); twM.uniforms.pr.value=R.getPixelRatio(); size(); }
 applyQ();
 /* старт: тёмный экран -> портал растёт, звёзды летят на нас -> всё замирает, проявляется космос */
@@ -538,20 +546,27 @@ var skyK=0, gateK=0, starK=0, introV=0, growT0=-1, introSeen=false;
 /* маленькая вспышка в центре перед ростом портала */
 var gFl={t:-1,sp:new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex('#e9d5ff'),blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,opacity:0}))}; gFl.sp.position.set(0,0,-30); gFl.sp.visible=false; S.add(gFl.sp);
 /* падающие звёзды и комета: яркая голова и тающий хвост из точек. Весь след считает видеокарта, один проход на след */
-var PXS=600, trG=new THREE.BufferGeometry(); (function(){ var n=mob?64:80, P=new Float32Array(n*3); for(var i=0;i<n;i++){ P[i*3]=Math.pow(i/n,1.3); P[i*3+1]=Math.random()*2-1; P[i*3+2]=Math.random()*2-1; } trG.setAttribute('position',new THREE.BufferAttribute(P,3)); })();
-function mkTrail(c,sz,sp,comet){ var m=new THREE.ShaderMaterial({uniforms:{h:{value:new THREE.Vector3()},v:{value:new THREE.Vector3()},col:{value:new THREE.Color(c)},sz:{value:sz},sp:{value:sp},sc:{value:PXS},op:{value:0}},transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
-    vertexShader:'uniform vec3 h;uniform vec3 v;uniform float sz;uniform float sp;uniform float sc;varying float vA;void main(){float a=position.x;vec3 p=h-v*a+vec3(position.y,position.z,position.y*position.z)*a*sp;vec4 mv=viewMatrix*vec4(p,1.);vA=1.-a;gl_PointSize=max(1.5,sz*(.25+.75*vA)*sc/-mv.z);gl_Position=projectionMatrix*mv;}',
-    fragmentShader:'uniform vec3 col;uniform float op;varying float vA;void main(){float d=length(gl_PointCoord-.5)*2.;float c=smoothstep(1.,0.,d);float w=vA*vA;gl_FragColor=vec4(mix(col,vec3(1.),w*w)*c*c*w*op,1.);}'});
-  var p=new THREE.Points(trG,m); p.frustumCulled=false; p.visible=false; S.add(p); return {p:p,u:m.uniforms,c:comet,t:comet?12:2+Math.random()*8,O:new THREE.Vector3(),V:new THREE.Vector3(),D:new THREE.Vector3()}; }
-var TRAILS=[mkTrail('#bcd4ff',3.6,0),mkTrail('#ffd9b0',3,0),mkTrail('#c9b8ff',3.3,0),mkTrail('#7cf3ff',12,6,true)];
+var PXS=600;
+function trGeo(n,pw,disk){ var g=new THREE.BufferGeometry(), P=new Float32Array(n*3); for(var i=0;i<n;i++){ var an=Math.random()*6.283, r=disk?Math.sqrt(Math.random()):1; P[i*3]=Math.pow(disk?Math.random():i/n,pw); P[i*3+1]=disk?Math.cos(an)*r:Math.random()*2-1; P[i*3+2]=disk?Math.sin(an)*r:Math.random()*2-1; } g.setAttribute('position',new THREE.BufferAttribute(P,3)); return g; }
+var trG=trGeo(mob?64:80,1.3), trC=trGeo(mob?150:240,1.5,true); /* метеор - ровная нитка точек; комета - облако точек, которое расходится веером */
+/* gw=0 - метеор: след сужается к хвосту. gw=1 - комета: хвост расходится веером, изгибается (cv) и тает облаком, а не палкой */
+function mkTrail(c,sz,sp,comet){ var m=new THREE.ShaderMaterial({uniforms:{h:{value:new THREE.Vector3()},v:{value:new THREE.Vector3()},cv:{value:new THREE.Vector3()},col:{value:new THREE.Color(c)},sz:{value:sz},sp:{value:sp},gw:{value:comet?1:0},sc:{value:PXS},op:{value:0}},transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
+    vertexShader:'uniform vec3 h;uniform vec3 v;uniform vec3 cv;uniform float sz;uniform float sp;uniform float gw;uniform float sc;varying float vA;void main(){float a=position.x;vec3 p=h-v*a+vec3(position.y,position.z,position.y*position.z)*a*sp+cv*a*a;vec4 mv=viewMatrix*vec4(p,1.);vA=1.-a;gl_PointSize=max(1.5,sz*mix(.15+.85*vA*vA,.5+2.2*a,gw)*sc/-mv.z);gl_Position=projectionMatrix*mv;}',
+    fragmentShader:'uniform vec3 col;uniform float op;uniform float gw;varying float vA;void main(){float d=length(gl_PointCoord-.5)*2.;float c=smoothstep(1.,0.,d);float w=vA*vA;gl_FragColor=vec4(mix(col,vec3(1.),w*w*w)*c*c*w*mix(1.,.3+.6*w*w,gw)*op,1.);}'});
+  var p=new THREE.Points(comet?trC:trG,m), hd=null; p.frustumCulled=false; p.visible=false; S.add(p);
+  if(comet){ hd=new THREE.Sprite(new THREE.SpriteMaterial({map:DOT,color:0xd8fbff,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,opacity:0})); hd.scale.set(34,34,1); hd.visible=false; S.add(hd); } /* голова кометы: мягкое светящееся ядро */
+  return {p:p,hd:hd,u:m.uniforms,c:comet,t:comet?9:2+Math.random()*8,O:new THREE.Vector3(),V:new THREE.Vector3(),D:new THREE.Vector3()}; }
+var TRAILS=[mkTrail('#bcd4ff',3.6,0),mkTrail('#ffd9b0',3,0),mkTrail('#c9b8ff',3.3,0),mkTrail('#7cf3ff',9,34,true)];
 function trails(dt){ var e=C.matrixWorld.elements, W=Math.min(1,C.aspect*.56); TRAILS.forEach(function(T,i){ var u=T.u;
   if(!T.p.visible){ T.t-=dt; if(T.t>0||skyK<.9||red||((T.c||i>1)&&!hiQ())) return;
     /* появляется в верхней части того, что видит камера, и летит вбок и чуть вниз */
     var d=T.c?520:400, sx=Math.random()<.5?-1:1, a=(T.c?-sx*.75:(Math.random()-.5)*1.2)*d*W, b=(.1+Math.random()*.42)*d, dn=T.c?.12:.3+Math.random()*.4;
     T.D.set(e[0]*sx-e[4]*dn,e[1]*sx-e[5]*dn,e[2]*sx-e[6]*dn).normalize(); T.O.set(-e[8]*d+e[0]*a+e[4]*b,-e[9]*d+e[1]*a+e[5]*b,-e[10]*d+e[2]*a+e[6]*b);
-    T.len=T.c?150:45+Math.random()*40; T.dur=T.c?14:.8+Math.random()*.5; T.life=0; T.V.copy(T.D).multiplyScalar(T.c?55*W:260+Math.random()*220); T.p.visible=true; }
-  T.life+=dt; var k=T.life/T.dur; if(k>=1){ T.p.visible=false; T.t=T.c?22+Math.random()*30:4+Math.random()*10; return; }
-  u.h.value.copy(camP).add(T.O).addScaledVector(T.V,T.life); u.v.value.copy(T.D).multiplyScalar(T.len*Math.min(1,k*(T.c?8:4))); u.op.value=Math.sqrt(Math.sin(Math.PI*k))*skyK; u.sc.value=PXS; }); }
+    T.len=T.c?230:45+Math.random()*40; T.dur=T.c?18:.8+Math.random()*.5; T.life=0; T.V.copy(T.D).multiplyScalar(T.c?44*W:260+Math.random()*220); T.p.visible=true;
+    if(T.c){ u.cv.value.set(e[4],e[5],e[6]).multiplyScalar(46); T.hd.visible=true; } } /* хвост кометы загибается вверх, как от солнечного ветра */
+  T.life+=dt; var k=T.life/T.dur; if(k>=1){ T.p.visible=false; if(T.hd) T.hd.visible=false; T.t=T.c?20+Math.random()*25:4+Math.random()*10; return; }
+  u.h.value.copy(camP).add(T.O).addScaledVector(T.V,T.life); u.v.value.copy(T.D).multiplyScalar(T.len*Math.min(1,k*(T.c?8:4))); u.op.value=Math.sqrt(Math.sin(Math.PI*k))*skyK; u.sc.value=PXS;
+  if(T.hd){ T.hd.position.copy(u.h.value); T.hd.material.opacity=u.op.value*(.85+.15*Math.sin(tm*5)); } }); }
 var skyOut=blueSky(), skyIn=blueSky(); skyOut.material.opacity=1; skyOut.material.color.setRGB(.3,.32,.44); skyIn.material.color.setRGB(.36,.36,.48); /* небо темнее - звёзды и туманности ярче на его фоне */ skyIn.rotation.set(.35,1.2,.2);
 /* готовая карта неба (NASA SVS 4851, галактические координаты): если задана window.SKY_SRC - заменяет нарисованное свечение снаружи и внутри */
 var SKY=false; if(window.SKY_SRC){ new THREE.TextureLoader().load(window.SKY_SRC,function(t){ t.wrapS=THREE.RepeatWrapping; t.repeat.x=-1; t.anisotropy=4; SKY=true;
@@ -810,7 +825,7 @@ function moiApply(){ var x=moiGet(); if(!x) return; var P=x.p||{};
   if(x.b){ SHUT={}; TUCK={}; (x.b.s||[]).forEach(function(id){ if(byIdM(id)) SHUT[id]=1; }); (x.b.t||[]).forEach(function(id){ if(byIdM(id)) TUCK[id]=1; }); moiBox=true; } }
 /* что собрано у всех (галочка в правке) - строкой, чтобы сравнивать */
 function shutKey(M){ return (M&&M.nodes||[]).filter(function(m){ return m&&m.shut; }).map(function(m){ return m.id; }).sort().join(','); }
-function toShared(){ MAP=simplify(cleanMap(JSON.parse(SHARED))); SHUT={}; TUCK={}; MAP.nodes.forEach(function(m){ if(m.shut) SHUT[m.id]=1; }); moiBox=false; }
+function toShared(){ setTimeout(glkCheck,0); MAP=simplify(cleanMap(JSON.parse(SHARED))); SHUT={}; TUCK={}; MAP.nodes.forEach(function(m){ if(m.shut) SHUT[m.id]=1; }); moiBox=false; }
 function moiTouch(box){ if(EDW) return; if(box) moiBox=true; moiD=true; moiUI(''); }
 var moiEl=document.getElementById('moi'), moiTm=0;
 function moiUI(t){ var on=!EDW&&(moiD||!!t); document.getElementById('moiS').hidden=!moiD; document.getElementById('moiX').hidden=!moiD; document.getElementById('moiT').textContent=t||''; moiEl.classList.toggle('on',on); clearTimeout(moiTm); if(t&&!moiD) moiTm=setTimeout(function(){ moiEl.classList.remove('on'); },2500); }
@@ -903,7 +918,7 @@ function startFly(toP,toL,curve,dur,done,rev){ fly={a:camP.clone(),al:camL.clone
     var E=curve.getPoint(rev?0:1), tE=curve.getTangent(rev?0:1); if(rev) tE.negate(); fly.L=curve.getLength(); fly.dN=Math.max(7,toP.clone().sub(E).dot(tE)*-1); fly.hN=toP.y-E.y; } }
 function ease(t){ return t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2; }
 var UP=new THREE.Vector3(0,1,0), tq=new THREE.Vector3(), tt=new THREE.Vector3(), tl=new THREE.Vector3();
-function stepFly(dt){ var o=camP.clone(); fly.t=Math.min(1,fly.t+dt/fly.d); var e=ease(fly.t);
+function stepFly(dt){ var o=camP.clone(); fly.t=Math.min(1,fly.t+dt/fly.d*(fly.bo||1)); var e=ease(fly.t);
   if(fly.fpv){ fpvStep(fly,e); speed=o.distanceTo(camP)/Math.max(dt,.001); if(fly.t>=1){ var df=fly.done; fly=null; speed=0; df&&df(); } return; }
   if(fly.orb){ var f=fly, ang=f.aa+f.da*e, r=(f.ra+(f.rb-f.ra)*e)*(1+.18*Math.sin(Math.PI*e)); camP.set(f.c.x+Math.sin(ang)*r,f.c.y+f.ya+(f.yb-f.ya)*e,f.c.z+Math.cos(ang)*r); camL.copy(f.al).lerp(f.bl,e); speed=0;
     if(f.t>=1){ fly=null; f.done&&f.done(); } return; }
@@ -934,7 +949,7 @@ document.getElementById('capP').onclick=function(e){ if(!e.target.classList.cont
 /* прилёт: если подлетели не с той стороны - плавный облёт к нужному виду; затем можно крутиться вокруг узла */
 var baseP=new THREE.Vector3(), baseL=new THREE.Vector3(), turn=0, turnT=0;
 var nz=1, nzT=1; /* у планеты: щипок или кнопки +/- подвигают камеру ближе или дальше */
-function settle(n){ st='node'; topUI(); baseP.copy(camP); baseL.copy(camL); turn=turnT=0; nz=nzT=1; showCap(n); speakNode(n); turnUI(); }
+function settle(n){ n.bst=1; st='node'; topUI(); baseP.copy(camP); baseL.copy(camL); turn=turnT=0; nz=nzT=1; showCap(n); speakNode(n); turnUI(); }
 function arrive(n){ cur=n; acc=0; n.close=false; var B=canon(n); if(camP.distanceTo(B.p)>n.s*1.5){ st='fly'; orbit(n,B,function(){ settle(n); }); } else settle(n); }
 function goClose(n){ hideCap(); st='fly'; var B=closeView(n); startFly(B.p,B.l,null,red?.5:1.8,function(){ n.close=true; settle(n); }); }
 /* нажатие на узел: первое - летим к нему, у Спектра второе - ближе, последнее - провал внутрь */
@@ -988,6 +1003,14 @@ var warp=document.getElementById('warp'), supEl=document.getElementById('sup');
 /* 28.11.2026 планета по паролю (m.lock - отпечаток пароля). Пароль один раз на устройстве: верный запоминаем отпечатком в localStorage */
 function lkHash(pw){ return crypto.subtle.digest('SHA-256',new TextEncoder().encode('portal-lock:'+pw)).then(function(b){ return Array.prototype.map.call(new Uint8Array(b),function(x){ return ('0'+x.toString(16)).slice(-2); }).join(''); }); }
 function lkOk(m){ if(!m||!m.lock) return true; try{ return localStorage.getItem('portal_lk_'+m.id)===m.lock; }catch(e){ return false; } }
+/* 05.12.2026 пароль на весь портал (MAP.lock): пока портал не опубликован для всех. Окно закрывает весь экран до карты; верный пароль запоминается на устройстве.
+   Ставит и снимает владелец в правке карты (по PIN), действует после "Сохранить для всех". Защита от случайных гостей: код страницы открыт, от знающего человека она не спасёт */
+var glk=document.getElementById('glk');
+function glkCheck(){ var ok=true; if(MAP.lock&&!EDW){ try{ ok=localStorage.getItem('portal_lk__all')===MAP.lock; }catch(e){ ok=false; } } if(glk.hidden===ok) return; glk.hidden=ok; if(!ok) setTimeout(function(){ document.getElementById('glkP').focus(); },50); }
+document.getElementById('glkF').addEventListener('submit',function(e){ e.preventDefault(); var P=document.getElementById('glkP'), E=document.getElementById('glkE'), G=document.getElementById('glkGo'); if(!P.value) return; G.disabled=true;
+  lkHash(P.value).then(function(h){ G.disabled=false; P.value=''; if(h!==MAP.lock){ E.textContent='Пароль не подошёл'; P.focus(); return; } E.textContent=''; try{ localStorage.setItem('portal_lk__all',h); }catch(e2){} glk.hidden=true; })
+    .catch(function(){ G.disabled=false; E.textContent='Этот браузер не умеет проверять пароль'; }); });
+glkCheck();
 var lkM=document.getElementById('lkM');
 function lkAsk(m,ok){ var P=document.getElementById('lkP'), E=document.getElementById('lkE'), G=document.getElementById('lkGo'), O=document.getElementById('lkO'), A=document.getElementById('lkA');
   document.getElementById('lkT').textContent=m.n; P.value=''; E.textContent=''; O.hidden=true; G.parentNode.hidden=false; G.disabled=false; lkM.classList.add('on'); setTimeout(function(){ P.focus(); },50);
@@ -1115,7 +1138,7 @@ function speakNode(n){ speak(n.kind==='idea'?n.n:(n.say||n.n)+(n.kind==='hub'?'.
 var sndB=document.getElementById('snd'); function sndUI(){ sndB.classList.toggle('on',VOICE); sndB.setAttribute('aria-pressed',VOICE?'true':'false'); } sndUI();
 sndB.onclick=function(){ VOICE=!VOICE; try{ localStorage.setItem('irtysh_voice',VOICE?'1':'0'); }catch(e){} sndUI(); if(VOICE) speak('Голос включён. Я подскажу дорогу.'); else if(window.speechSynthesis) speechSynthesis.cancel(); };
 hint.onclick=function(){ fall(); };
-function fall(){ if(st!=='gate') return; st='falling'; lstB.classList.remove('on'); growT0=-1; introV=0; skyK=gateK=starK=1; introSeen=true; gateUI(); hint.style.opacity=0; hint.style.pointerEvents='none'; speak('Добро пожаловать в Портал'); hideIntro();
+function fall(){ if(st!=='gate') return; warm(true); st='falling'; lstB.classList.remove('on'); growT0=-1; introV=0; skyK=gateK=starK=1; introSeen=true; gateUI(); hint.style.opacity=0; hint.style.pointerEvents='none'; speak('Добро пожаловать в Портал'); hideIntro();
   startFly(new THREE.Vector3(0,0,-34),new THREE.Vector3(0,0,-90),null,red?.5:1.6,function(){
     flashOn(null,function(){ gate.visible=false; inside.visible=true; mixT=1; rollT=.04; camP.set(0,46,320); camL.copy(OVER_L);
       startFly(OVER_P.clone(),OVER_L.clone(),null,red?.5:3.6,function(){ ovA=0; ovE=.067; ovR=90; st='over'; cur=null; acc=0; backB.classList.add('on'); neuNext=.4; topUI(); topOn(); }); flashOff(); /* после входа камера уходит наверх: карта по умолчанию сверху */ }); }); }
@@ -1155,7 +1178,9 @@ addEventListener('pointermove',function(e){ if(lpN&&PT[e.pointerId]&&Object.keys
   if(st==='gate'){ scrollBy(dy*2.2); return; } /* палец больше не запускает перелёт: только поворот камеры */
   if(st==='top'&&!fly){ topPan(dx,dy); return; } /* вид сверху: карту двигаем пальцем */
   if(st==='node'&&!fly){ turnT-=dx*.006; return; } if(st==='over'&&!fly){ ovA-=dx*.005; ovE=Math.max(-1.2,Math.min(1.35,ovE-dy*.005)); } }); /* облёт по кругу на 360 и вверх-вниз */
-addEventListener('pointerup',function(e){ var was=moved; ty=null; if(was>=8||e.target!==cv||Date.now()-t0>350) return; /* долгое нажатие - не выбор планеты */
+addEventListener('pointerdown',function(){ if(st==='gate'&&!introSeen) introF=6; });
+addEventListener('pointerup',function(e){ var was=moved; ty=null; if(was>=8||e.target!==cv||Date.now()-t0>350) return;
+  if(fly&&st!=='falling'&&!EDW){ fly.bo=3; return; } /* нажатие во время перелёта - долетаем втрое быстрее */ /* долгое нажатие - не выбор планеты */
   var r=new THREE.Raycaster(), m=new THREE.Vector2(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1); r.setFromCamera(m,C);
   if(st==='gate'){ if(r.intersectObject(hit).length) fall(); return; }
   var h=r.intersectObjects(hits,false).filter(function(q){ var n=byId[q.object.userData.id]; return n&&n.k<.5; })[0];
@@ -1198,8 +1223,10 @@ function mxLine(id){ var el=document.getElementById(id), L={el:el};
   return L; }
 var mxA=mxLine('mxA'), mxB=mxLine('mxB'), mxM=mxLine('mxM'); var mxR=document.getElementById('mxR'), ttl=document.getElementById('ttl'), live=false;
 /* фронт идёт слева направо: впереди - прежние знаки, в окне фронта - перебор, позади - нужные знаки встают (иногда на миг "ошибаются"), лишние тают */
-function scan(L,txt,id,cb,sp){ var tg=L.place(txt), N=L.N, W=4, SP=sp||(mob?44:50), pc=L.ch.slice(), po=L.op.slice(), gl={}, t0=performance.now(), endF=N+W+SP*.6;
-  (function f(now){ if(id!==intro) return; var e=(now-t0)/1000, fr=e*SP-1;
+/* начало можно поторопить: нажатие в любом месте - и печать, паузы и рост портала идут в 6 раз быстрее. Для этого у начала свои часы (vnow) */
+var introF=1, growX=0, vT=0, vL=performance.now(); function vnow(){ var n=performance.now(); vT+=(n-vL)*introF; vL=n; return vT; }
+function scan(L,txt,id,cb,sp){ var tg=L.place(txt), N=L.N, W=4, SP=sp||(mob?44:50), pc=L.ch.slice(), po=L.op.slice(), gl={}, t0=vnow(), endF=N+W+SP*.6;
+  (function f(){ if(id!==intro) return; var e=(vnow()-t0)/1000, fr=e*SP-1;
     for(var c=0;c<N;c++){ var k=tg[c];
       if(c>fr) L.set(c,pc[c],po[c]);
       else if(c>fr-W) L.set(c,g1(),c>fr-1?1:.85,c>fr-1?'h':'');
@@ -1208,7 +1235,7 @@ function scan(L,txt,id,cb,sp){ var tg=L.place(txt), N=L.N, W=4, SP=sp||(mob?44:5
     if(fr<endF) requestAnimationFrame(f); else { for(c=0;c<N;c++) L.set(c,tg[c]||'',tg[c]?1:0); cb&&cb(); } })(t0); }
 /* старт: посередине печатается дата с годом и тает перебором знаков; ещё в темноте над центром встают часы, под ним "Иртыш-портал" и не спеша три "_";
    знаки иногда быстро перебираются на месте, "_" на миг становятся иероглифами; потом рост портала, и надпись перепечатывается в глаз со счётчиком */
-function runIntro(){ var id=++intro, d=new Date(), w=function(ms,f){ setTimeout(function(){ if(id===intro) f(); },ms); };
+function runIntro(){ var id=++intro, d=new Date(), w=function(ms,f){ var due=vnow()+ms; (function c(){ if(id!==intro) return; if(vnow()>=due) f(); else setTimeout(c,25); })(); }; introF=1; growX=0;
   live=false; mxA.init(); mxB.init(); mxM.init(); mxB.el.style.transition=''; penSet(-200); nib.setAttribute('opacity',0); ttl.style.opacity=0; clearInterval(neonT); NT.forEach(function(e){ e.style.opacity=0; }); visB.classList.remove('on');
   hint.style.opacity=0; hint.style.pointerEvents='none';
   /* первый раз - тёмный экран и рост портала; при возврате из портала космос уже есть */
@@ -1229,8 +1256,8 @@ function flick(L,id){ var ks=[]; for(var i=0;i<L.N;i++) if(L.op[i]>0&&L.ch[i]&&L
   var i2=ks[Math.random()*ks.length|0], orig=L.ch[i2], n=2+Math.random()*3|0;
   (function f(){ if(id!==intro) return; if(n-->0){ L.set(i2,g1(),1,'h'); setTimeout(f,45+Math.random()*35); } else L.set(i2,orig,1); })(); }
 /* надпись тает: каждый знак быстро перебирается на месте и гаснет (seq - по очереди слева направо) */
-function dissolve(L,id,seq){ var ks=[], t0=performance.now(); for(var i=0;i<L.N;i++) if(L.op[i]>0&&L.ch[i]&&L.ch[i]!==' ') ks.push({i:i,d:seq?ks.length*35:Math.random()*350,u:seq?260:350+Math.random()*450});
-  (function f(now){ if(id!==intro) return; var e=now-t0, left=0;
+function dissolve(L,id,seq){ var ks=[], t0=vnow(); for(var i=0;i<L.N;i++) if(L.op[i]>0&&L.ch[i]&&L.ch[i]!==' ') ks.push({i:i,d:seq?ks.length*35:Math.random()*350,u:seq?260:350+Math.random()*450});
+  (function f(){ if(id!==intro) return; var e=vnow()-t0, left=0;
     ks.forEach(function(k){ var q=(e-k.d)/k.u; if(q<0){ left++; return; } if(q>=1){ L.set(k.i,'',0); return; } left++; L.set(k.i,Math.random()<.6?g1():L.ch[k.i],1-q*q,q<.3?'h':''); });
     if(left) requestAnimationFrame(f); })(t0); return ks.length; }
 var introEnd=function(){};
@@ -1448,7 +1475,11 @@ function kForm(){ var h='', m=kNode(); kHint('');
     if($k('kIns')) $k('kIns').onclick=function(){ var nn=Object.assign({},DEF_P,{id:uid(),n:'Новая планета',from:b.from,c:'#a78bfa',off:b.off.map(function(q){ return +(q/2).toFixed(1); })}); b.off=nn.off.slice(); b.from=nn.id; MAP.nodes.push(nn); rebuild(); kDirty(); kPick(byId[nn.id]); kHint('Новая планета встала посередине нити. "'+esc(b.n)+'" держится уже за неё.'); };
     if($k('kUl')) $k('kUl').onclick=function(){ var L=kThr.lk; MAP.links=MAP.links.filter(function(q){ return q!==L&&!(q[0]===L[0]&&q[1]===L[1]); }); kThr=null; rebuild(); kDirty(); kForm(); };
     return; }
-  if(!m){ kF.innerHTML='<p class="kn">Нажмите на планету или спутник, чтобы настроить. Выбранную планету можно тянуть пальцем. Нажмите на нить, чтобы вставить в неё планету или изменить изгиб. Двумя пальцами - ближе, дальше, поворот. Кнопка "Включить 3D" вверху - посмотреть в объёме.</p>'; return; }
+  if(!m){ kF.innerHTML='<p class="kn">Нажмите на планету или спутник, чтобы настроить. Выбранную планету можно тянуть пальцем. Нажмите на нить, чтобы вставить в неё планету или изменить изгиб. Двумя пальцами - ближе, дальше, поворот. Кнопка "Включить 3D" вверху - посмотреть в объёме.</p>'+
+    '<div class="kf"><span>Пароль на весь портал '+(MAP.lock?'(стоит 🔒)':'(нет - открыт всем)')+'</span><div class="k2"><input type="password" id="kGl" autocomplete="new-password" placeholder="'+(MAP.lock?'новый пароль':'пароль')+'"><button class="btn" type="button" id="kGlS">Поставить</button></div>'+(MAP.lock?'<button class="btn" type="button" id="kGlX">Снять пароль</button>':'')+'</div>';
+    $k('kGlS').onclick=function(){ var v=$k('kGl').value; if(v.length<4){ kHint('Пароль - хотя бы 4 знака'); return; } lkHash(v).then(function(h){ MAP.lock=h; try{ localStorage.setItem('portal_lk__all',h); }catch(e){} kDirty(); kForm(); kHint('Пароль на портал поставлен. Чтобы он заработал у всех, нажмите "Сохранить для всех".'); }).catch(function(){ kHint('Этот браузер не умеет ставить пароль'); }); };
+    if($k('kGlX')) $k('kGlX').onclick=function(){ delete MAP.lock; kDirty(); kForm(); kHint('Пароль с портала снят. Чтобы это заработало у всех, нажмите "Сохранить для всех".'); };
+    return; }
   var ks=kidsM(m.id), lk=lookOf(m), pars=holdersM(m), fixed=m.id==='spektr'||m.id==='nastr';
   var what={center:'Спектр - планета со ссылкой',group:'MAX - группы на полках',support:'Поддержать проект',set:'Настройки портала',dash:'Планета со ссылкой',hub:'Планета-хранилище',idea:'Пустая планета (ничего не держит, ссылки нет)',link:'Спутник',off:'Не горит'}[lk];
   h+='<h4>'+(m.t==='s'?(lk==='hub'?'Спутник-коробочка (держит '+ks.length+')':lk==='link'?'Спутник'+(m.url||m.html?' со ссылкой':''):'Спутник: '+esc(what)):esc(what))+'</h4>';
@@ -1562,15 +1593,16 @@ function frame(){ if(document.hidden){ asleep=true; return; } var rdt=clock.getD
   else if(st==='top'&&!fly){ camP.y+=(topZT-camP.y)*Math.min(1,dt*5); if(Math.abs(topA-topAc)>1e-4){ topAc+=(topA-topAc)*Math.min(1,dt*8); topCam(); } speed*=.9; }
   else { speed*=.9; if(st==='node'&&cur){ turn+=(turnT-turn)*Math.min(1,dt*3); nz+=(nzT-nz)*Math.min(1,dt*5); var cp=cur.g.position, cs=Math.cos(turn), sn=Math.sin(turn);
     tq.copy(baseP).sub(cp).multiplyScalar(nz); camP.set(cp.x+tq.x*cs+tq.z*sn,cp.y+tq.y,cp.z-tq.x*sn+tq.z*cs); tq.copy(baseL).sub(cp); camL.set(cp.x+tq.x*cs+tq.z*sn,baseL.y,cp.z-tq.x*sn+tq.z*cs); } }
-  var fT=FOV0+(cur&&cur.close&&!fly?12:0); if(Math.abs(C.fov-fT)>.05){ C.fov+=(fT-C.fov)*Math.min(1,dt*2); C.updateProjectionMatrix(); }
+  var fT=FOV0+(cur&&cur.close&&!fly?12:0)+(fly&&!red?Math.min(8,speed*.06):0); /* на скорости обзор шире - чувствуется разгон */ if(Math.abs(C.fov-fT)>.05){ C.fov+=(fT-C.fov)*Math.min(1,dt*2); C.updateProjectionMatrix(); }
   mix+=(mixT-mix)*Math.min(1,dt*1.5); roll+=(rollT-roll)*Math.min(1,dt*1.5);
   S.background.copy(BG_A).lerp(BG_B,mix).multiplyScalar(.12+.88*skyK);
-  if(growT0>=0&&st==='gate'){ var gg=(tm-growT0)/(red?1.2:4.2), g1c=Math.min(1,gg); gateK=g1c<.5?4*g1c*g1c*g1c:1-Math.pow(-2*g1c+2,3)/2; starK=Math.min(1,gg*4); introV=red?0:240*Math.pow(Math.sin(Math.PI*g1c),1.6); skyK=Math.max(skyK,Math.min(1,Math.max(0,(gg-.55)/.6)));
+  if(growT0>=0&&st==='gate'){ if(introF>1) growX+=dt*(introF-1); var gg=(tm-growT0+growX)/(red?1.2:4.2), g1c=Math.min(1,gg); gateK=g1c<.5?4*g1c*g1c*g1c:1-Math.pow(-2*g1c+2,3)/2; starK=Math.min(1,gg*4); introV=red?0:240*Math.pow(Math.sin(Math.PI*g1c),1.6); skyK=Math.max(skyK,Math.min(1,Math.max(0,(gg-.55)/.6)));
     if(gg>=1.15){ growT0=-1; introV=0; skyK=1; introEnd(); } }
   gate.scale.setScalar(Math.max(.001,gateK)); var gOn=gateK>.004; if(gate.children[0].visible!==gOn) gate.children.forEach(function(c){ if(c!==tun1&&c!==tun2) c.visible=gOn; });
   if(gFl.t>=0){ gFl.t+=dt/.7; if(gFl.t>1){ gFl.t=-1; gFl.sp.visible=false; } else { gFl.sp.visible=true; var fk=Math.sin(Math.PI*gFl.t); gFl.sp.scale.setScalar(2+fk*16); gFl.sp.material.opacity=fk; } } flyPts.material.opacity=Math.max(starK,skyK); dust.visible=skyK>.05; streak.visible=starK>0;
   document.getElementById('cm').style.opacity=skyK;
-  NEB.forEach(function(q){ q.sp.position.copy(camP).multiplyScalar(.85).add(q.d); /* облака чуть ближе звёзд: при полёте плывут по небу */ q.sp.material.opacity=(q.on?1:0)*skyK*(.5+.2*Math.sin(tm*.35+q.ph)); q.sp.material.color.setHSL((q.ph*.13+tm*.025+.5*Math.sin(tm*.07+q.ph))%1,1,.58); /* перелив, как неон */ q.sp.material.rotation=q.ph+tm*.012; q.sp.scale.setScalar(q.s*(1+.05*Math.sin(tm*.27+q.ph))); });
+  NEB.forEach(function(q){ var u=q.sp.material.uniforms; q.sp.visible=q.on&&skyK>.01; if(!q.sp.visible) return; q.sp.position.copy(camP).multiplyScalar(.85).add(q.d); /* облака чуть ближе звёзд: при полёте плывут по небу */ q.sp.quaternion.copy(C.quaternion);
+    u.t.value=tm+q.ph*30; u.op.value=skyK*(.8+.2*Math.sin(tm*.35+q.ph)); u.h.value=q.ph*.13+tm*.025+.5*Math.sin(tm*.07+q.ph); /* перелив, как неон */ q.sp.scale.setScalar(q.s*(1+.05*Math.sin(tm*.27+q.ph))); });
   CONS.position.copy(camP); CONS.rotation.y=tm*.006; CONSL.forEach(function(q){ q.m.opacity=(q.on?1:0)*skyK*(.06+.22*Math.pow(.5+.5*Math.sin(tm*q.sp+q.ph),3)); }); CONS.children[CONS.children.length-1].material.opacity=skyK;
   if(Math.abs(mixT-mix)>.002){ for(var i=0;i<N*3;i++) CC[i]=CA[i]+(CB[i]-CA[i])*mix; sg.attributes.color.needsUpdate=true; dust.material.color.setRGB(.81+.19*mix,.84-.12*mix,1-.04*mix); dust.material.opacity=.55+.3*mix; }
   /* камера всегда поворачивается мягко: считаем, куда надо смотреть, и плавно доворачиваем (без резких разворотов) */
@@ -1613,7 +1645,7 @@ function frame(){ if(document.hidden){ asleep=true; return; } var rdt=clock.getD
       n.halo.scale.setScalar(n.s0*(5.6+Math.sin(tm*1.4+n.ph)*.4)*(1+n.bst*.28)*(n.close?1.35:1)*(.55+.5*n.m.glow)); n.bst*=Math.pow(.25,dt); if(n.spin) n.spin.rotation.z+=dt*.25;
       if(n.star){ /* издалека - яркая мерцающая звезда, вблизи лучи и ореол становятся скромнее */
         var tw=.6+.4*Math.abs(Math.sin(tm*2.3)*Math.sin(tm*.9+1.7)), nk=Math.min(1,Math.max(.3,n.g.position.distanceTo(camP)/90)); n.star.material.opacity=tw; n.star.material.rotation=tm*.15; n.star.scale.setScalar(n.s0*9*nk); n.halo.material.opacity=.45+.5*tw; n.halo.scale.multiplyScalar((1.6+.5*tw)*nk); } if(n===sel){ var pz2=Math.sin(tm*5); n.bst=Math.max(n.bst,.55+.45*pz2); n.halo.scale.multiplyScalar(1.3+.18*pz2); if(n.spin) n.spin.rotation.z+=dt*1.8; n.coOn=true; } if(n.pearl&&(fc&7)===0){ n.pearl.color.setHSL(((Date.now()/160)%360)/360,.7,.95); n.pearl.emissive.copy(n.pearl.color); } }); }
-  R.render(S,C);
+  if(st==='gate') warm(); R.render(S,C);
   var fpx=innerHeight/2/Math.tan(C.fov*Math.PI/360), cx0=-9, cy0=-9, cr=0;
   if(cur&&st==='node'){ cur.g.getWorldPosition(v); var dc=v.distanceTo(C.position); v.project(C); cx0=(v.x*.5+.5)*innerWidth; cy0=(-v.y*.5+.5)*innerHeight; cr=cur.s*1.7/dc*fpx+30; }
   var coR=[]; NODES.slice().sort(function(a,b){ return a.s<b.s?1:-1; }).forEach(function(n){ var el=n.el; if(!inside.visible||st==='falling'||n.k>.4){ el.style.opacity=0; el.classList.remove('pe'); return; }
@@ -1633,9 +1665,18 @@ function frame(){ if(document.hidden){ asleep=true; return; } var rdt=clock.getD
   if(inside.visible&&!fly&&(st==='node'||st==='over')){ farP.getWorldPosition(v); v.project(C); var fon=v.z<1&&Math.abs(v.x)<1&&Math.abs(v.y)<1; farL.style.opacity=fon?1:0; farL.style.pointerEvents=fon?'auto':'none';
     if(fon) farL.style.transform='translate('+((v.x*.5+.5)*innerWidth)+'px,'+((-v.y*.5+.5)*innerHeight+26)+'px) translate(-50%,0)'; } else { farL.style.opacity=0; farL.style.pointerEvents='none'; }
   requestAnimationFrame(frame); }
-if(/[?&]dbg/.test(location.search)) window.__dbg={camP:camP,S:S,gate:gate,tap:function(id){ tapNode(id); },st:function(){ return st; },map:function(){ return MAP; },info:function(){ return {st:st,cur:cur&&cur.id,sel:sel&&sel.id,aim:aim&&aim.id,kind:byId.kursy&&byId.kursy.kind}; },cam:function(){ return [camP.x,camP.y,camP.z,ovR]; },ks:function(){ return kSel; },mv:function(id,x,y){ kMove(byId[id],x,y); },kd:function(){ return !!kdrag; },k:function(id){ return byId[id]&&byId[id].k; },
+if(/[?&]dbg/.test(location.search)) window.__dbg={lock:function(pw){ return lkHash(pw).then(function(h){ MAP.lock=h; glkCheck(); }); },comet:function(){ TRAILS[3].t=0; },seen:function(){ return introSeen; },camP:camP,S:S,gate:gate,tap:function(id){ tapNode(id); },st:function(){ return st; },map:function(){ return MAP; },info:function(){ return {st:st,cur:cur&&cur.id,sel:sel&&sel.id,aim:aim&&aim.id,kind:byId.kursy&&byId.kursy.kind}; },cam:function(){ return [camP.x,camP.y,camP.z,ovR]; },ks:function(){ return kSel; },mv:function(id,x,y){ kMove(byId[id],x,y); },kd:function(){ return !!kdrag; },k:function(id){ return byId[id]&&byId[id].k; },
   scr:function(id){ var n=byId[id]; if(!n) return null; n.g.getWorldPosition(v); v.project(C); return [(v.x*.5+.5)*innerWidth,(-v.y*.5+.5)*innerHeight,v.z]; }};
 try{ inside.visible=true; R.compile(S,C); }catch(e){} inside.visible=false;
+/* прогрев: пока печатается начало, картинки планет по одной за кадр уходят в видеокарту, а потом вся сцена один раз рисуется "вхолостую" в крошечный кадр.
+   Тогда при входе планеты появляются сразу и плавно, без рывков на загрузке. Если карта пришла с сервера позже - прогрев повторяется */
+var warmQ=[], warmK='';
+function warm(all){ if(inside.visible&&!all) return;
+  if(!warmQ.length&&(all||fc%30===0)) inside.traverse(function(o){ var m=o.material; if(!m) return; [m.map,m.emissiveMap].forEach(function(t){ if(t&&t.image&&t.wv!==t.version&&warmQ.indexOf(t)<0) warmQ.push(t); }); });
+  var n=all?999:1, did=warmQ.length>0; while(n-->0&&warmQ.length){ var t=warmQ.pop(); t.wv=t.version; try{ R.initTexture(t); }catch(e){} }
+  var key=NODES.length+':'+inside.children.length; if(warmQ.length||(key===warmK&&!did)||(!all&&fc<20)) return; warmK=key;
+  try{ var rt=new THREE.WebGLRenderTarget(32,32), p0=C.position.clone(), q0=C.quaternion.clone(), iv=inside.visible; inside.visible=true; C.position.set(0,46,320); C.lookAt(OVER_L); C.updateMatrixWorld();
+    R.setRenderTarget(rt); R.render(S,C); R.setRenderTarget(null); inside.visible=iv; C.position.copy(p0); C.quaternion.copy(q0); C.updateMatrixWorld(); rt.dispose(); }catch(e){ try{ R.setRenderTarget(null); }catch(e2){} } }
 frame();
 };
 </script>
