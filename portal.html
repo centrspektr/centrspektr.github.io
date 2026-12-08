@@ -535,6 +535,108 @@ h3>.sp,.node>.hl>.sp{position:absolute;left:0;right:0;bottom:-1px;height:1px;bac
 @media (prefers-reduced-motion:reduce){
   #thr *,#side *,#side *::before,#side *::after,.mdl,.mp,.mp>*,.atin *,.atin *::before,.atin *::after,.avs::after{animation-duration:.01s!important;animation-delay:0s!important;transition-duration:.01s!important;transition-delay:0s!important}
 }
+/* ===== 08.12.2026 Мир игр (проба): игры - планеты, общие части - спутники-ромбы, three.js - солнце, мосты - линии. Поиск по задаче подсвечивает мосты и собирает ответ.
+   Стиль "Тритикум": тёмно, тонкие линии, слова вместо кнопок. Данные - в igry.js ===== */
+#igr{position:fixed;inset:0;z-index:7;opacity:0;pointer-events:none;transition:opacity .6s var(--ease);overflow:hidden;color:var(--t-ink);font-family:var(--sans);
+  background:radial-gradient(ellipse 60% 50% at 50% 55%,rgba(255,215,140,.07),transparent 70%),linear-gradient(180deg,rgba(15,15,14,.96),rgba(12,12,11,.9) 50%,rgba(15,15,14,.96))}
+#igr.on{opacity:1;pointer-events:auto}
+body:has(#igr.on) :is(#topB,#lstB,#zm,#back,#nav,#cap,#side,#thr,#labels,#moi,#inst,#tL,#tR){visibility:hidden!important}
+#igrBack{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));left:max(16px,env(safe-area-inset-left,0px));z-index:3;min-height:46px}
+#igrH{position:absolute;left:0;right:0;top:0;z-index:2;padding:calc(64px + env(safe-area-inset-top,0px)) max(22px,env(safe-area-inset-right,0px)) 0 max(22px,env(safe-area-inset-left,0px));pointer-events:none}
+#igr.on #igrH>*{pointer-events:auto}
+#igrH h2{margin:0;font:400 clamp(34px,5.2vw,54px)/1 var(--serif);color:var(--t-ink);display:flex;align-items:baseline;gap:18px;flex-wrap:wrap}
+#igrH h2 a{font:500 10.5px/1 var(--sans);letter-spacing:.24em;text-transform:uppercase;color:var(--t-gold);text-decoration:none;padding:10px 0;position:relative}
+#igrH h2 a::after{content:"";position:absolute;left:0;right:0;bottom:4px;height:1px;background:currentColor;opacity:.6}
+#igrH p{margin:8px 0 0;font:500 10px/1.5 var(--sans);letter-spacing:.22em;text-transform:uppercase;color:var(--t-muted)}
+#igrQ{display:flex;align-items:center;gap:10px;margin-top:14px;width:min(560px,100%);border-bottom:1px solid var(--t-line2);transition:border-color .4s}
+#igrQ:focus-within{border-color:var(--t-acc)}
+#igrQ svg{flex:none;width:16px;height:16px;fill:none;stroke:var(--t-muted);stroke-width:1.4}
+#igrS{all:unset;flex:1;min-width:0;height:44px;font:300 17px/1 var(--sans);color:var(--t-ink)}
+#igrS::-webkit-search-cancel-button{-webkit-appearance:none;display:none}#igrS::placeholder{color:var(--t-faint)}
+#igrX{all:unset;cursor:pointer;width:32px;height:44px;text-align:center;font:200 22px/44px var(--sans);color:var(--t-muted)}#igrX[hidden]{display:none}
+#igrT{display:flex;gap:4px 22px;margin-top:6px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:2px;max-width:min(980px,100%)}
+#igrT::-webkit-scrollbar{display:none}
+#igrT button{all:unset;flex:none;position:relative;cursor:pointer;min-height:40px;display:inline-flex;align-items:center;font:500 10.5px/1 var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--t-muted);white-space:nowrap;-webkit-tap-highlight-color:transparent}
+#igrT button::after{content:"";position:absolute;left:0;right:0;bottom:9px;height:1px;background:currentColor;transform:scaleX(0);transform-origin:0 50%;transition:transform .55s var(--ease)}
+#igrT button.on{color:var(--t-gold)}#igrT button.on::after{transform:scaleX(1)}
+@media (hover:hover){#igrT button:hover{color:var(--t-ink)}#igrT button:hover::after{transform:scaleX(1)}}
+/* схема */
+#igrM{position:absolute;left:0;right:0;bottom:0;top:0}
+#igrM svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+#igrM path{fill:none;stroke-linecap:round;transition:opacity .6s var(--ease),stroke-width .4s}
+#igrM .ray{stroke:rgba(255,231,163,.16);stroke-width:1;stroke-dasharray:2 5}
+#igrM .orb{stroke:rgba(233,227,216,.08);stroke-width:1}
+#igrM .br{stroke:var(--bc);stroke-width:1.2;opacity:.55;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.2s var(--draw) calc(.5s + var(--d,0)*.12s),opacity .6s var(--ease),stroke-width .4s}
+#igr.drawn #igrM .br{stroke-dashoffset:0}
+#igrM .teth{stroke:var(--bc);stroke-width:1;opacity:.7}
+#igrM .flow{stroke:#fffbe8;stroke-width:2.2;stroke-dasharray:.035 .965;opacity:0;filter:drop-shadow(0 0 4px var(--bc))}
+#igrM .flow.on{opacity:.95;animation:igFl 2.4s linear infinite}
+@keyframes igFl{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.ig-n{all:unset;position:absolute;left:0;top:0;width:var(--s,10px);height:var(--s,10px);margin:calc(var(--s,10px)/-2) 0 0 calc(var(--s,10px)/-2);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:opacity .6s var(--ease)}
+.ig-n>i{display:block;position:absolute;inset:0;border-radius:50%;
+  background:radial-gradient(circle at 34% 30%,rgba(255,255,255,.85),var(--c) 38%,color-mix(in srgb,var(--c) 45%,#000) 100%);box-shadow:0 0 calc(var(--s)*.7) color-mix(in srgb,var(--c) 55%,transparent);
+  transform:scale(0);transition:transform .8s var(--ease) calc(var(--d,0)*.06s),box-shadow .5s}
+#igr.drawn .ig-n>i{transform:none}
+.ig-n>span{position:absolute;top:50%;white-space:nowrap;transform:translate(0,-50%);font:400 15px/1.15 var(--sans);color:var(--t-ink);text-shadow:0 1px 3px #000,0 0 10px #000;opacity:0;transition:opacity .8s var(--ease) calc(.5s + var(--d,0)*.06s)}
+.ig-n>span small{display:block;font:500 8.5px/1.4 var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--t-muted)}
+#igr.drawn .ig-n>span{opacity:1}
+.ig-n.L>span{right:calc(100% + 9px);text-align:right}.ig-n.R>span{left:calc(100% + 9px)}
+.ig-n.own>i{outline:1px dashed rgba(233,227,216,.5);outline-offset:4px}
+/* спутник - ромб, солнце - большой тёплый шар */
+.ig-n.sat>i{border-radius:2px;transform:rotate(45deg) scale(0);background:linear-gradient(135deg,#fff,var(--c));box-shadow:0 0 12px var(--c)}
+#igr.drawn .ig-n.sat>i{transform:rotate(45deg)}
+.ig-n.sat>span{font-size:12.5px;color:var(--t-gold)}
+.ig-n.sun>i{background:radial-gradient(circle,#fffbe8 0%,#ffe7a3 30%,#f5b94a 62%,rgba(245,185,74,0) 72%);box-shadow:none;animation:igSun 5s ease-in-out infinite}
+@keyframes igSun{50%{filter:brightness(1.18)}}
+.ig-n.sun>span{left:50%;top:86%;transform:translate(-50%,0);text-align:center;font:400 16px/1.1 var(--serif);color:#ffe7a3}
+/* подсветка: всё тихо, горит найденное */
+#igr.hl .ig-n:not(.on){opacity:.22}#igr.hl #igrM .br:not(.on),#igr.hl #igrM .teth:not(.on){opacity:.07}#igr.hl #igrM .ray:not(.on){opacity:.15}
+#igrM .br.on{opacity:1;stroke-width:2}#igrM .ray.on{stroke:rgba(255,231,163,.75);stroke-dasharray:none}
+.ig-n.on>i{box-shadow:0 0 calc(var(--s)*1.1) var(--c),0 0 0 1px rgba(255,255,255,.4)}
+.ig-n.sel>i::after{content:"";position:absolute;inset:-9px;border-radius:50%;border:1px solid var(--t-acc);animation:igRing 2s var(--ease) infinite}
+.ig-n.sat.sel>i::after{border-radius:2px}
+@keyframes igRing{0%{transform:scale(.8);opacity:1}100%{transform:scale(1.5);opacity:0}}
+@media (hover:hover){.ig-n:hover>span{color:#fff}}
+.ig-n:focus-visible{outline:none}.ig-n:focus-visible>span{text-decoration:underline}
+/* ответ / карточка: справа на ПК, снизу на телефоне */
+#igrP{position:absolute;z-index:3;right:0;top:0;bottom:0;width:min(400px,100%);box-sizing:border-box;padding:calc(70px + env(safe-area-inset-top,0px)) 26px 30px 30px;overflow-y:auto;
+  background:linear-gradient(90deg,rgba(15,15,14,0),rgba(15,15,14,.92) 26px);transform:translate3d(30px,0,0);opacity:0;pointer-events:none;transition:transform .6s var(--ease),opacity .5s var(--ease)}
+#igr.on #igrP.on{transform:none;opacity:1;pointer-events:auto}
+#igrP::before{content:"";position:absolute;left:26px;top:calc(70px + env(safe-area-inset-top,0px));bottom:30px;width:1px;background:linear-gradient(180deg,var(--t-acc),rgba(233,227,216,.1))}
+#igrP .x{all:unset;position:absolute;right:16px;top:calc(18px + env(safe-area-inset-top,0px));cursor:pointer;width:44px;height:44px;text-align:center;font:200 26px/44px var(--sans);color:var(--t-muted)}
+#igrP .k{font:500 9.5px/1.4 var(--sans);letter-spacing:.24em;text-transform:uppercase;color:var(--t-muted);margin:18px 0 6px 14px}
+#igrP h3{margin:0 0 0 14px;font:400 30px/1.1 var(--serif);color:var(--t-ink)}
+#igrP h4{margin:22px 0 4px 14px;font:400 21px/1.15 var(--serif);color:var(--t-acc);display:flex;align-items:center;gap:10px}
+#igrP h4 i{flex:none;width:8px;height:8px;transform:rotate(45deg);background:var(--c);box-shadow:0 0 8px var(--c)}
+#igrP p{margin:6px 0 0 14px;font:300 15px/1.5 var(--sans);color:var(--t-ink)}
+#igrP p.m{color:var(--t-muted);font-size:13.5px}
+#igrP code{font:400 12.5px/1.5 ui-monospace,Menlo,Consolas,monospace;color:var(--t-gold);word-break:break-word}
+#igrP .row{display:flex;flex-wrap:wrap;gap:2px 22px;margin:10px 0 0 14px}
+#igrP .row a,#igrP .row button,#igrP .row span{font-size:10.5px}
+#igrP .gl{display:flex;flex-direction:column;margin:6px 0 0 14px}
+#igrP .gl a,#igrP .gl button{all:unset;cursor:pointer;display:flex;align-items:center;gap:10px;min-height:40px;font:300 16px/1.25 var(--sans);color:var(--t-ink);border-bottom:1px solid var(--t-line);-webkit-tap-highlight-color:transparent}
+#igrP .gl a i,#igrP .gl button i{flex:none;width:7px;height:7px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c)}
+#igrP .gl button i{border-radius:1px;transform:rotate(45deg)}
+#igrP .gl b{margin-left:auto;font:300 18px/1 var(--sans);color:var(--t-muted)}
+#igrP .gl small{font:500 9px/1.3 var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--t-gold);margin-left:auto;padding-left:8px;white-space:nowrap}
+@media (hover:hover){#igrP .gl a:hover,#igrP .gl button:hover{color:var(--t-acc)}}
+#igrP .soon{color:var(--t-faint);cursor:default}
+#igrP .take{margin:22px 0 0 14px;padding:12px 14px;border:1px solid var(--t-line2)}
+#igrP .take p{margin:4px 0 0}
+#igrP>*{animation:igIn .6s var(--ease) both}#igrP>*:nth-child(n+4){animation-delay:.08s}#igrP>*:nth-child(n+7){animation-delay:.16s}
+@keyframes igIn{from{opacity:0;transform:translate3d(0,8px,0)}}
+@media (max-width:760px){
+  #igrH{padding-top:calc(60px + env(safe-area-inset-top,0px))}
+  #igrH h2{font-size:36px}#igrH p{font-size:9px;letter-spacing:.16em}
+  #igr.pon #igrH h2,#igr.pon #igrH>p,#igr.pon #igrT{display:none}#igr.pon #igrQ{margin-top:0}
+  .ig-n.sat:not(.on)>span,#igr.hl .ig-n:not(.on)>span{display:none}.ig-n>span{font-size:14px}
+  #igrP{left:0;right:0;top:auto;bottom:0;width:auto;max-height:44%;padding:22px 18px calc(22px + env(safe-area-inset-bottom,0px)) 20px;transform:translate3d(0,40px,0);
+    background:linear-gradient(180deg,rgba(15,15,14,.86),rgba(15,15,14,.97) 30px);border-top:1px solid var(--t-line2)}
+  #igrP::before{left:18px;top:22px;bottom:22px}
+  #igrP .x{top:6px;right:6px}
+  #igrP h3{font-size:26px;padding-right:40px}
+}
+@media (prefers-reduced-motion:reduce){#igrM .br,.ig-n>i,.ig-n>span{transition:none!important}#igrM .flow.on{animation:none}}
 </style>
 
 <canvas id="c" aria-label="Портал: полёт сквозь звёзды к направлениям"></canvas>
@@ -562,6 +664,12 @@ h3>.sp,.node>.hl>.sp{position:absolute;left:0;right:0;bottom:-1px;height:1px;bac
 <div id="cap" aria-live="polite"><h2 id="capT"></h2><p id="capP"></p></div>
 <div id="atm" role="dialog" aria-label="Группы MAX"><div class="atin"><h2>Группы MAX</h2><p>Выбери свою группу и вступай</p><div class="avs" id="avs"></div><button class="btn back" id="atBack" type="button"><span class="tx">Назад</span></button></div></div>
 <div id="mir" role="dialog" aria-label="Внутри планеты"><div class="atin"><h2 id="mirT"></h2><p id="mirP"></p><div id="mirG"></div><div class="avs" id="mirL"></div><button class="btn back" id="mirBack" type="button"><span class="tx">Назад</span></button></div></div>
+<div id="igr" role="dialog" aria-label="Мир игр"><div id="igrM"><svg id="igrV" aria-hidden="true"></svg></div>
+<div id="igrH"><h2>Игры <a id="igrHub" href="https://glebbelov85.gitverse.site/sreda-razrabotki/" target="_blank" rel="noopener">Все игры ›</a></h2><p>Планеты - игры · ромбы - общие части · линии - мосты</p>
+<label id="igrQ"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5"/><path d="M11 11l4 4"/></svg><input id="igrS" type="search" enterkeyhint="search" autocomplete="off" placeholder="Что нужно? Например: полёт дрона по сети" aria-label="Что нужно для игры"><button id="igrX" type="button" aria-label="Очистить" hidden>×</button></label>
+<div id="igrT" role="toolbar" aria-label="Быстрые задачи"></div></div>
+<aside id="igrP" aria-live="polite"></aside>
+<button class="btn back" id="igrBack" type="button"><span class="tx">Назад</span></button></div>
 <div id="sup" role="dialog" aria-label="Поддержать проект"><div class="sbox">
   <h2>Поддержать проект</h2>
   <p>Каждое пожертвование идёт на занятия для детей и молодёжи села: оборудование для кружков, материалы, поездки на соревнования.</p>
@@ -593,7 +701,7 @@ h3>.sp,.node>.hl>.sp{position:absolute;left:0;right:0;bottom:-1px;height:1px;bac
 <div id="zm"><button id="zIn" type="button" aria-label="Ближе">+</button><button id="zOut" type="button" aria-label="Дальше">−</button></div>
 <button id="tL" class="turn" type="button" aria-label="Повернуться влево">‹</button><button id="tR" class="turn" type="button" aria-label="Повернуться вправо">›</button>
 
-<script src="three.min.js"></script><script>window.OPEN_SAME=true</script>
+<script src="igry.js"></script><script src="three.min.js"></script><script>window.OPEN_SAME=true</script>
 <script>
 /* портал запускается с настройками (какие планеты скрыты, какие пустые планеты добавлены) - они правятся по PIN */
 window.IRTYSH_BOOT=function(CFG){ CFG=CFG||{};
@@ -716,6 +824,16 @@ function simplify(M){ var by={}, mig=false; M.nodes.forEach(function(n){ by[n.id
   /* 27.11.2026 по просьбе владельца: четыре новые крупные планеты, каждая со своей ссылкой. Сами по себе (ни за кого не держатся) - порядок и связи владелец расставит в правке карты.
      Добавляем, только если такой планеты (или планеты с тем же адресом) ещё нет: после "Сохранить для всех" они уже лежат в общей карте */
   NEW4.forEach(function(d){ if(by[d.id]||M.nodes.some(function(n){ return n.url===d.url; })) return; var n=Object.assign({},DEF_P,d,{off:d.off.slice()}); M.nodes.push(n); by[n.id]=n; });
+  /* 08.12.2026 мир игр (проба): планета со ссылкой на хаб игр открывает схему игр. Если её нет в карте - ставим планету "Игры" справа.
+     Домик Зайки и Пульт иллюзий - свои планеты рядом с ней (сами по себе, ни за кого не держатся; добавляются, если такой планеты или адреса ещё нет) */
+  var IGH=window.IGRY&&window.IGRY.hub;
+  if(IGH){ var gw=M.nodes.filter(function(n){ return n.url===IGH; })[0];
+    if(!gw){ gw=Object.assign({},DEF_P,{id:'igry',n:'Игры',url:IGH,c:'#7dd3fc',sz:2.2,say:'Игры: планеты, движки и мосты',off:[26,3,-62]}); M.nodes.push(gw); by.igry=gw; }
+    var gb=gw.off||[26,3,-62], gr=gw.from?null:gb;
+    if(!gr){ gr=[26,3,-62]; } /* держится за кого-то - ставим соседей на обычное место */
+    [{id:'zaika',n:'Домик Зайки',url:'https://glebbelov85.gitverse.site/sreda-razrabotki/zaika/',c:'#fb923c',sz:1.7,say:'Домик Зайки. Обучающий дом для малышей',d:[15,10,-6]},
+     {id:'pultil',n:'Пульт иллюзий',url:'https://glebbelov85.gitverse.site/sreda-razrabotki/pult/',c:'#c084fc',sz:1.7,say:'Пульт иллюзий. Фокусы и загадки',d:[17,-9,6]}].forEach(function(d){
+      if(by[d.id]||M.nodes.some(function(n){ return n.url===d.url; })) return; var n=Object.assign({},DEF_P,{id:d.id,n:d.n,url:d.url,c:d.c,sz:d.sz,say:d.say,glow:.9,off:[gr[0]+d.d[0],gr[1]+d.d[1],gr[2]+d.d[2]]}); M.nodes.push(n); by[n.id]=n; }); }
   if(PORTFOLIO&&!by.portfolio) M.nodes.push(Object.assign({},DEF_P,{id:'portfolio',n:'Портфолио',html:PORTFOLIO_HTML,c:'#f0abfc',sz:2,say:'Портфолио. Мои работы',off:[38,-1,-38]}));
   return M; }
 /* узел спрятан внутри мира: где-то выше по нитям есть мир, и он сам не мир и не вынесенная планета */
@@ -1398,6 +1516,7 @@ function enter(n){ var W=isWorld(n); if(n.m&&!lkOk(n.m)&&!EDW){ lkAsk(n.m,functi
   hideCap(); turnUI(true); st='fly'; var p=n.g.position.clone(), d=p.clone().sub(camP).normalize(), back0={p:camP.clone(),l:camL.clone()};
   startFly(p.clone().addScaledVector(d,-n.s*.2),p.clone().addScaledVector(d,60),null,red?.4:1.3,function(){
     flashOn(n.c+'dd',function(){
+      if(isGames(n)){ igrShow(n); st='atm'; backB.classList.remove('on'); camP.copy(back0.p); camL.copy(back0.l); flashOff(); return; } /* 08.12.2026 мир игр */
       if(W){ mirShow(n); st='atm'; backB.classList.remove('on'); camP.copy(back0.p); camL.copy(back0.l); flashOff(); return; }
       if(n.kind==='group'||n.kind==='support'){ (n.kind==='group'?atmEl:supEl).classList.add('on'); st='atm'; backB.classList.remove('on'); camP.copy(back0.p); camL.copy(back0.l); flashOff(); return; }
       warp.style.setProperty('--wc',n.c); document.getElementById('warpT').textContent=n.n; warp.classList.add('on'); flashOff();
@@ -1437,6 +1556,116 @@ mirEl.addEventListener('click',function(e){ var a=e.target.closest&&e.target.clo
   var u=a.getAttribute('href'), n=mirEl._n; if(window.OPEN_SAME&&SITE&&(u.indexOf(A0)===0||u.indexOf(A_GV)===0||u.indexOf(location.origin+'/')===0)){ e.preventDefault(); /* свои сайты - в этом окне, по "назад" вернёмся к этой планете */
     try{ sessionStorage.setItem('irtysh_ret',n.id); }catch(x){} window.__ret=function(){ mirEl.classList.remove('on'); cqSnap=true; settle(n); }; location.href=u; } });
 document.getElementById('mirBack').onclick=function(){ tShut(mirEl,mirBk); }; function mirBk(){ var n=mirEl._n; flashOn((n&&n.c||'#ffd36e')+'dd',function(){ mirEl.classList.remove('on'); backB.classList.add('on'); if(n&&byId[n.id]) settle(byId[n.id]); flashOff(); }); };
+/* ===== 08.12.2026 Мир игр (проба): вход - планета со ссылкой на хаб игр ("Среда разработки игры"); внутри схема из igry.js.
+   Нажатие на игру - карточка (играть, APK, место под облако), на ромб - что за часть, где лежит и куда ведут мосты; поиск/задача - подсветка и собранный ответ ===== */
+var IG=window.IGRY||null, igrEl=document.getElementById('igr'), igrM=document.getElementById('igrM'), igrV=document.getElementById('igrV'), igrP=document.getElementById('igrP'), igrS=document.getElementById('igrS');
+function isGames(n){ return !!(IG&&!EDW&&n&&n.m&&(n.m.url===IG.hub||n.id==='igry')); }
+var IGN={}, IGL=[], igSel=null;
+function igG(id){ for(var i=0;i<IG.G.length;i++) if(IG.G[i].id===id) return IG.G[i]; return null; }
+function igP(id){ for(var i=0;i<IG.P.length;i++) if(IG.P[i].id===id) return IG.P[i]; return null; }
+function igNorm(t){ return String(t||'').toLowerCase().replace(/ё/g,'е').replace(/\s+/g,' ').trim(); }
+/* мосты части: спутник держится за свою игру короткой нитью; цепочка (seq) - от игры к игре по порядку, иначе - от спутника к каждой игре */
+function igBridges(p){ if(p.sun) return p.chain.map(function(g){ return {a:'p:three',b:'g:'+g,ray:1}; });
+  var o=[{a:'p:'+p.id,b:'g:'+p.at,teth:1}];
+  if(p.seq) for(var i=0;i+1<p.chain.length;i++) o.push({a:'g:'+p.chain[i],b:'g:'+p.chain[i+1]});
+  else p.chain.forEach(function(g){ if(g!==p.at) o.push({a:'p:'+p.id,b:'g:'+g}); });
+  return o; }
+function igBuild(){ if(igrEl._built) return; igrEl._built=1; var NS='http://www.w3.org/2000/svg', d=0;
+  IG.G.forEach(function(g,i){ IGN['g:'+g.id]={t:'g',o:g,d:i}; });
+  IG.P.forEach(function(p,i){ IGN['p:'+p.id]={t:p.sun?'sun':'p',o:p,d:i+4}; });
+  Object.keys(IGN).forEach(function(k){ var N=IGN[k], o=N.o, b=document.createElement('button'); b.type='button'; b.className='ig-n'+(N.t==='p'?' sat':N.t==='sun'?' sun':'')+(o.own?' own':'');
+    b.style.setProperty('--c',o.c); b.style.setProperty('--d',N.d); b.dataset.k=k;
+    b.innerHTML='<i></i><span>'+esc(o.n)+(N.t==='g'&&o.own?'<small>своя планета</small>':N.t==='g'&&o.grp?'<small>'+esc(o.grp)+'</small>':'')+'</span>';
+    b.setAttribute('aria-label',o.n); igrM.appendChild(b); N.el=b; });
+  var orb=document.createElementNS(NS,'path'); orb.setAttribute('class','orb'); igrV.appendChild(orb); igrV._orb=orb;
+  IG.P.forEach(function(p){ igBridges(p).forEach(function(L){ var e=document.createElementNS(NS,'path'); e.setAttribute('class',L.ray?'ray':L.teth?'teth':'br'); e.setAttribute('pathLength','1');
+      e.style.setProperty('--bc',p.c); e.style.setProperty('--d',d++); igrV.appendChild(e); L.el=e; L.p=p.id;
+      if(!L.ray&&!L.teth){ var f=document.createElementNS(NS,'path'); f.setAttribute('class','flow'); f.setAttribute('pathLength','1'); f.style.setProperty('--bc',p.c); igrV.appendChild(f); L.fl=f; }
+      IGL.push(L); }); });
+  document.getElementById('igrT').innerHTML=IG.T.map(function(t){ return '<button type="button" data-q="'+esc(t[1])+'">'+esc(t[0])+'</button>'; }).join(''); }
+/* раскладка в пикселях: солнце в середине свободного места, игры по эллипсу, спутники снаружи своей игры */
+function igLay(){ if(!igrEl._built) return; var H=document.getElementById('igrH'), ph=mobW(), W=innerWidth, Hh=innerHeight,
+    top=H.offsetHeight+12, pw=!ph&&igrP.classList.contains('on')?Math.min(400,W*.4):0, bot=ph&&igrP.classList.contains('on')?igrP.offsetHeight:0,
+    x0=12, x1=W-pw-12, y0=top, y1=Hh-bot-14, cx=(x0+x1)/2, cy=(y0+y1)/2, rx=Math.max(60,(x1-x0)/2-(ph?62:150)), ry=Math.max(50,(y1-y0)/2-(ph?44:60)), u=Math.max(8,Math.min(16,Math.min(rx,ry)/12));
+  if(ph) u=Math.max(7,Math.min(11,Math.min(rx,ry)/14));
+  var P={};
+  var GO=IG.G.slice().sort(function(p,q){ return p.a-q.a; });
+  IG.G.forEach(function(g){ var a=(ph?GO.indexOf(g)*360/GO.length+GO[0].a:g.a)*Math.PI/180, x=cx+Math.cos(a)*rx*g.r, y=cy+Math.sin(a)*ry*g.r; P['g:'+g.id]={x:x,y:y,s:u*g.sz,a:a}; });
+  var sun=IGN['p:three']; if(sun) P['p:three']={x:cx,y:cy,s:Math.max(46,Math.min(110,Math.min(rx,ry)*.42))};
+  var per={}; IG.P.forEach(function(p){ if(p.sun) return; (per[p.at]=per[p.at]||[]).push(p); });
+  Object.keys(per).forEach(function(gid){ var g=P['g:'+gid], L=per[gid]; L.forEach(function(p,i){ var da=(i-(L.length-1)/2)*(ph?.5:.36), a=g.a+da, dd=g.s/2+(ph?30:42);
+      var x=Math.max(10,Math.min(W-pw-10,g.x+Math.cos(a)*dd)), y=Math.max(top,Math.min(Hh-bot-10,g.y+Math.sin(a)*dd)); P['p:'+p.id]={x:x,y:y,s:ph?9:11,a:a}; }); });
+  Object.keys(P).forEach(function(k){ var N=IGN[k], q=P[k]; if(!N) return; N.x=q.x; N.y=q.y; N.s=q.s;
+    N.el.style.transform='translate('+q.x.toFixed(1)+'px,'+q.y.toFixed(1)+'px)'; N.el.style.setProperty('--s',q.s.toFixed(1)+'px');
+    if(N.t!=='sun'){ var R=Math.cos(q.a)>=-.05; N.el.classList.toggle('R',R); N.el.classList.toggle('L',!R); } });
+  Object.keys(IGN).forEach(function(k){ var N=IGN[k], sp=N.el.querySelector('span'); if(N.t==='sun'||!sp) return; var r=sp.getBoundingClientRect();
+    if(r.left<6&&N.el.classList.contains('L')){ N.el.classList.remove('L'); N.el.classList.add('R'); } else if(r.right>W-pw-6&&N.el.classList.contains('R')){ N.el.classList.remove('R'); N.el.classList.add('L'); } }); /* подпись не уходит за край */
+  igrV._orb.setAttribute('d','M'+(cx-rx)+' '+cy+'A'+rx+' '+ry+' 0 1 0 '+(cx+rx)+' '+cy+'A'+rx+' '+ry+' 0 1 0 '+(cx-rx)+' '+cy);
+  IGL.forEach(function(L){ var A=IGN[L.a], B=IGN[L.b]; if(!A||!B) return; var dpath;
+    if(L.ray||L.teth) dpath='M'+A.x.toFixed(1)+' '+A.y.toFixed(1)+'L'+B.x.toFixed(1)+' '+B.y.toFixed(1);
+    else { var mx=(A.x+B.x)/2, my=(A.y+B.y)/2, k=.42, qx=mx+(cx-mx)*k, qy=my+(cy-my)*k; dpath='M'+A.x.toFixed(1)+' '+A.y.toFixed(1)+'Q'+qx.toFixed(1)+' '+qy.toFixed(1)+' '+B.x.toFixed(1)+' '+B.y.toFixed(1); }
+    L.el.setAttribute('d',dpath); if(L.fl) L.fl.setAttribute('d',dpath); }); }
+function mobW(){ return innerWidth<=760; }
+/* подсветить части (ids) и/или игры; sel - выбранный узел (кольцо) */
+function igLight(parts,games,sel){ var on={}, any=parts.length||games.length;
+  parts.forEach(function(id){ var p=igP(id); if(!p) return; on['p:'+id]=1; p.chain.forEach(function(g){ on['g:'+g]=1; }); });
+  games.forEach(function(g){ on['g:'+g]=1; });
+  Object.keys(IGN).forEach(function(k){ IGN[k].el.classList.toggle('on',!!on[k]); IGN[k].el.classList.toggle('sel',k===sel); });
+  IGL.forEach(function(L){ var o=parts.indexOf(L.p)>=0; L.el.classList.toggle('on',o); if(L.fl) L.fl.classList.toggle('on',o); });
+  igrEl.classList.toggle('hl',!!any); igSel=sel||null;
+  [].forEach.call(document.querySelectorAll('#igrT button'),function(b){ b.classList.toggle('on',parts.length===1&&b.dataset.q===parts[0]&&!sel); }); }
+function igLinkGame(g){ return '<a href="'+esc(g.url)+'" target="_blank" rel="noopener" data-gu="1" style="--c:'+g.c+'"><i></i>'+esc(g.n)+'<b>›</b></a>'; }
+function igPartHTML(p,full){ var gs=p.chain.map(igG).filter(Boolean);
+  return '<h4 style="--c:'+p.c+'"><i></i>'+esc(p.n)+'</h4><p>'+esc(p.what)+'</p>'+
+    (full?'<div class="k">Зачем мост</div><p class="m">'+esc(p.why)+'</p>':'')+
+    '<div class="k">Где лежит</div><p><code>'+esc(p.where)+'</code></p>'+
+    '<div class="k">'+(p.seq?'Цепочка игр':'В играх')+' · '+gs.length+'</div><div class="gl">'+gs.map(igLinkGame).join('')+'</div>'; }
+function igPanel(h){ igrP.innerHTML='<button class="x" type="button" aria-label="Закрыть">×</button>'+h; igrP.scrollTop=0; var was=igrP.classList.contains('on'); igrP.classList.add('on'); igrEl.classList.add('pon'); if(!was) requestAnimationFrame(igLay); }
+function igClose(){ if(!igrP.classList.contains('on')&&!igrEl.classList.contains('hl')) return; igrP.classList.remove('on'); igrEl.classList.remove('pon'); igLight([],[]); setTimeout(igLay,20); }
+function igShowPart(id){ var p=igP(id); if(!p) return; igLight([id],[],'p:'+id); igPanel('<div class="k">'+(p.sun?'Солнце · движок':'Общая часть · спутник')+'</div>'+igPartHTML(p,true).replace(/^<h4[^>]*><i><\/i>/,'<h3>').replace('</h4>','</h3>')+'<div class="take"><div class="k" style="margin:0">Когда брать</div><p>'+esc(p.task)+'</p></div>'); }
+function igShowGame(id){ var g=igG(id); if(!g) return; var ps=IG.P.filter(function(p){ return p.chain.indexOf(id)>=0; });
+  igLight([],[id],'g:'+id);
+  var cloud=g.cloud?'<a class="btn" href="'+esc(g.cloud)+'" target="_blank" rel="noopener">Облако ›</a>':'<span class="btn soon" title="Ссылка на папку Яндекс Диска появится позже">Облако: скоро</span>';
+  igPanel('<div class="k">Игра'+(g.grp?' · '+esc(g.grp):'')+(g.own?' · своя планета портала':'')+'</div><h3>'+esc(g.n)+'</h3><p>'+esc(g.one)+'</p>'+
+    '<div class="row"><a class="btn pri" href="'+esc(g.url)+'" target="_blank" rel="noopener" data-gu="1">Играть ›</a>'+(g.apk?'<a class="btn" href="'+esc(g.apk)+'" download>Скачать '+esc(g.apkN||'APK')+'</a>':'')+cloud+'</div>'+
+    '<div class="k">Жанр</div><p class="m">'+esc(g.genre)+'</p><div class="k">Версия и статус</div><p class="m">'+esc(g.ver)+' · '+esc(g.st)+'</p><div class="k">Где играть</div><p class="m">'+esc(g.plat)+(g.dev?' · разработчик: '+esc(g.dev):'')+'</p>'+
+    (ps.length?'<div class="k">Стоит на · '+ps.length+'</div><div class="gl">'+ps.map(function(p){ return '<button type="button" data-p="'+p.id+'" style="--c:'+p.c+'"><i></i>'+esc(p.n)+'<small>'+(p.sun?'солнце':p.at===id?'появилась здесь':'мост')+'</small></button>'; }).join('')+'</div>':'')); }
+/* поиск: слова задачи -> части (по словам k и названию) и игры (по названию); несколько частей = собранный ответ */
+function igFind(q){ q=igNorm(q); if(!q) return {p:[],g:[]};
+  var sc=IG.P.map(function(p){ var s=0; p.k.forEach(function(w){ if(q.indexOf(igNorm(w))>=0) s+=w.length>4?2:1; }); if(q.indexOf(igNorm(p.n))>=0) s+=5; return {id:p.id,s:s}; }).filter(function(x){ return x.s>0; });
+  sc.sort(function(a,b){ return b.s-a.s; }); var best=sc.length?sc[0].s:0;
+  var ps=sc.filter(function(x){ return x.s>=Math.min(2,best); }).map(function(x){ return x.id; });
+  var gs=IG.G.filter(function(g){ var n=igNorm(g.n); return n.length>2&&(q.indexOf(n)>=0||q.length>=3&&n.indexOf(q)===0); }).map(function(g){ return g.id; });
+  return {p:ps,g:gs}; }
+function igAsk(q,fromChip){ var r=igFind(q); document.getElementById('igrX').hidden=!igrS.value;
+  if(!igNorm(q)){ igClose(); return; }
+  if(!r.p.length&&r.g.length===1){ igShowGame(r.g[0]); return; }
+  if(r.p.length===1&&!r.g.length&&fromChip){ igShowPart(r.p[0]); return; }
+  if(!r.p.length&&!r.g.length){ igLight([],[]); igPanel('<div class="k">Ответ</div><h3>Пока не нашлось</h3><p class="m">Попробуй другими словами: полёт, сеть, остров, комната, Android, 3D. Или выбери задачу над схемой.</p>'); return; }
+  igLight(r.p,r.g,r.p.length===1?'p:'+r.p[0]:null);
+  var ps=r.p.map(igP), files=ps.map(function(p){ return '<p><code>'+esc(p.where.split(':').slice(1).join(':').trim()||p.where)+'</code></p>'; }).join('');
+  igPanel('<div class="k">Ответ · '+(ps.length>1?'собрано '+ps.length+' части':'1 часть')+'</div><h3>'+esc(igrS.value||q)+'</h3>'+ps.map(function(p){ return igPartHTML(p,false); }).join('')+
+    (ps.length>1?'<div class="take"><div class="k" style="margin:0">Что взять вместе</div>'+files+'</div>':ps.length?'<div class="take"><div class="k" style="margin:0">Когда брать</div><p>'+esc(ps[0].task)+'</p></div>':'')+
+    (r.g.length?'<div class="k">Игры по названию</div><div class="gl">'+r.g.map(function(id){ return igLinkGame(igG(id)); }).join('')+'</div>':'')); }
+function igrShow(n){ if(!IG) return; igBuild(); igrEl._n=n; igrS.value=''; document.getElementById('igrX').hidden=true; igrP.classList.remove('on'); igrEl.classList.remove('pon'); igLight([],[]);
+  igrEl.classList.remove('drawn'); igrEl.classList.add('on'); igLay(); setTimeout(function(){ igrEl.classList.add('drawn'); },60); if(window.__fxAll) window.__fxAll(); }
+function igrBk(){ var n=igrEl._n; igrEl.classList.remove('drawn'); flashOn((n&&n.c||'#ffd36e')+'dd',function(){ igrEl.classList.remove('on'); igrP.classList.remove('on'); backB.classList.add('on'); if(n&&byId[n.id]) settle(byId[n.id]); flashOff(); }); }
+if(IG){
+  document.getElementById('igrBack').onclick=igrBk;
+  igrEl.addEventListener('click',function(e){ var t=e.target;
+    var b=t.closest('.ig-n'); if(b){ var k=b.dataset.k; if(k===igSel){ igClose(); return; } if(k.slice(0,2)==='g:') igShowGame(k.slice(2)); else igShowPart(k.slice(2)); return; }
+    var c=t.closest('#igrT button'); if(c){ var p=igP(c.dataset.q); if(c.classList.contains('on')){ igrS.value=''; igClose(); return; } igrS.value=''; document.getElementById('igrX').hidden=true; if(p) igShowPart(p.id); return; }
+    var pb=t.closest('#igrP [data-p]'); if(pb){ igShowPart(pb.dataset.p); return; }
+    if(t.closest('#igrP .x')){ igrS.value=''; document.getElementById('igrX').hidden=true; igClose(); return; }
+    if(t.closest('#igrX')){ igrS.value=''; igAsk(''); igrS.focus(); return; }
+    var a=t.closest('a[data-gu]'); if(a&&window.OPEN_SAME&&SITE){ e.preventDefault(); var n=igrEl._n; try{ sessionStorage.setItem('irtysh_ret',n.id); }catch(x){} location.href=a.getAttribute('href'); return; } /* игры - тоже наши сайты: в этом окне */
+    if(!t.closest('#igrP,#igrH,a,button,input')) igClose(); });
+  var igT=0; igrS.addEventListener('input',function(){ clearTimeout(igT); igT=setTimeout(function(){ igAsk(igrS.value); },220); });
+  igrS.addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); clearTimeout(igT); igAsk(igrS.value); igrS.blur(); } });
+  addEventListener('keydown',function(e){ if(e.key!=='Escape'||!igrEl.classList.contains('on')) return; e.stopImmediatePropagation(); if(igrP.classList.contains('on')){ igrS.value=''; igClose(); } else igrBk(); },true);
+  var igRW=0; addEventListener('resize',function(){ if(!igrEl.classList.contains('on')) return; cancelAnimationFrame(igRW); igRW=requestAnimationFrame(igLay); });
+  igrP.addEventListener('transitionend',function(e){ if(e.target===igrP&&e.propertyName==='transform') igLay(); });
+}
 /* 27.11.2026 вид списком: все планеты строками, у каждой обычная ссылка (полный адрес). Порядок - как в карте: крупные планеты, под мирами - что у них внутри */
 var lstB=document.getElementById('lstB'), lstEl=document.getElementById('lst');
 function lstUI(){ var z=document.getElementById('zm').classList.contains('on'), ok=!EDW&&(st==='gate'&&introSeen||(inside.visible&&(st==='over'||st==='node'||st==='top')));
