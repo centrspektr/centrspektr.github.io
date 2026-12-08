@@ -227,6 +227,267 @@ body.kedit #cap,body.kedit #nav,body.kedit #back,body.kedit #side{display:none!i
 /* своя страница планеты */
 .pg{width:min(760px,100%)}.pg iframe{display:block;width:100%;height:68vh;border:0;border-radius:12px;background:#fff}
 @media (prefers-reduced-motion:reduce){#hint b,.av,#atm::before{animation:none}}
+/* ===== 08.12.2026 образец "Тритикум" для схем портала: тёмно, тонкие линии, слова вместо кнопок, всё открывается и закрывается одной анимацией.
+   3D-космос и планеты не тронуты; мостик между ними - линии: подпись планеты (косая + подчёркивание) и нить от выбранной планеты к списку справа.
+   Шрифты свои (fonts/), без чужих сайтов. ===== */
+@font-face{font-family:"Jost";font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/Jost-cyrillic.woff2) format("woff2");unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:"Jost";font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/Jost-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2212,U+FEFF,U+FFFD}
+@font-face{font-family:"Playfair";font-style:normal;font-weight:400 900;font-display:swap;src:url(fonts/PlayfairDisplay-cyrillic.woff2) format("woff2");unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:"Playfair";font-style:normal;font-weight:400 900;font-display:swap;src:url(fonts/PlayfairDisplay-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2212,U+FEFF,U+FFFD}
+:root{--t-bg:#121211;--t-bg0:#0F0F0E;--t-line:#34322F;--t-line2:#4A4743;--t-ink:#F1EEE8;--t-muted:#A6A198;--t-faint:#77726B;--t-acc:#E9E3D8;--t-gold:#D9CBA8;
+  --serif:"Playfair",Georgia,"Times New Roman",serif;--sans:"Jost",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --ease:cubic-bezier(.22,1,.36,1);--draw:cubic-bezier(.45,0,.2,1);--veil:rgba(15,15,14,.86)}
+/* читаемость слов прямо на космосе */
+#back,#topB,#lstB,#nav .nb,#moi button,#cap,#side{text-shadow:0 0 1px rgba(0,0,0,.9),0 1px 3px rgba(0,0,0,.8),0 2px 14px rgba(0,0,0,.7)}
+
+/* --- действия: слово прописными + тонкая линия, без прямоугольников --- */
+.btn{all:unset;box-sizing:border-box;position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 2px;cursor:pointer;
+  font:500 11px/1.2 var(--sans);letter-spacing:.24em;text-transform:uppercase;color:var(--t-ink);text-decoration:none;text-align:center;-webkit-tap-highlight-color:transparent;
+  background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+.btn[hidden]{display:none!important}
+.btn::after{content:"";position:absolute;left:0;right:0;bottom:9px;height:1px;background:currentColor;transform:scaleX(0);transform-origin:0 50%;transition:transform .55s var(--ease)}
+.btn.pri::after,.btn:focus-visible::after,#kd .btn.on::after{transform:scaleX(1)}
+@media (hover:hover){.btn:hover::after{transform:scaleX(1)}}
+.btn:active{opacity:.65}.btn:disabled{opacity:.4;cursor:default}
+.btn:focus-visible{outline:none}
+.btn.pri{color:#fff}
+#kd .btn.on{color:var(--t-gold)}
+.kdel{color:#e7b4a8!important}
+/* "Назад" со стрелкой: линия под словом огибает его дугой и становится стрелкой (SVG рисует скрипт) */
+.back{padding-right:16px}.back::after{display:none}
+.fx{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
+.fx path{fill:none;stroke:currentColor;stroke-width:1;stroke-linecap:round;stroke-linejoin:round}
+.fx .ln{transition:stroke-dashoffset .8s var(--draw)}
+.fx .hd{opacity:0;transition:opacity .15s}
+@media (hover:hover){.back:hover .fx .ln{stroke-dashoffset:0!important}.back:hover .fx .hd{opacity:1;transition:opacity .3s .6s}}
+.back:focus-visible .fx .ln{stroke-dashoffset:0!important}.back:focus-visible .fx .hd{opacity:1}
+.back.tap .fx .ln{stroke-dashoffset:0!important;transition-duration:.34s}.back.tap .fx .hd{opacity:1;transition:opacity .15s .24s}
+
+/* --- верхняя строка: "Назад", "Сверху", "Список", ближе/дальше --- */
+#back{width:auto;height:46px;border:0;border-radius:0;background:none;padding:0 16px 0 2px;font:500 11px/1 var(--sans);letter-spacing:.26em;text-transform:uppercase;color:var(--t-ink);display:inline-flex;align-items:center}
+#back:focus-visible{outline:none}
+#topB,#lstB{height:46px;border:0!important;border-radius:0;background:none!important;box-shadow:none!important;animation:none!important;padding:0 2px;font:500 11px/1 var(--sans);letter-spacing:.24em;text-transform:uppercase;color:var(--t-ink);gap:0}
+#topB{top:calc(12px + env(safe-area-inset-top,0px));left:calc(max(16px,env(safe-area-inset-left,0px)) + 104px)}
+#lstB{top:calc(12px + env(safe-area-inset-top,0px))}#lstB.z{right:calc(max(16px,env(safe-area-inset-right,0px)) + 58px)}
+#topB svg,#lstB svg{display:none}
+#topB::after,#lstB::after{content:"";position:absolute;left:2px;right:2px;bottom:12px;height:1px;background:currentColor;transform:scaleX(0);transform-origin:0 50%;transition:transform .55s var(--ease)}
+@media (hover:hover){#topB:hover::after,#lstB:hover::after{transform:scaleX(1)}}
+#topB[aria-pressed=true]::after{transform:scaleX(1)}
+#topB[aria-pressed=true]::before{content:"";position:absolute;right:-8px;top:15px;width:5px;height:5px;border-radius:50%;background:var(--t-gold);box-shadow:0 0 8px var(--t-gold)}
+#zm button,.turn{border:1px solid rgba(233,227,216,.32);background:rgba(15,15,14,.35);color:var(--t-ink);font:200 22px/1 var(--sans);border-radius:50%}
+.turn{width:44px;height:44px;font-size:24px}
+#zm{top:calc(14px + env(safe-area-inset-top,0px))}
+/* перелёты внизу: слова, у "следующей" линия всегда */
+#nav{gap:28px}
+.nb{position:relative;height:46px;border:0!important;border-radius:0;background:none!important;box-shadow:none!important;padding:0 2px;font:500 11px/1 var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--t-muted)}
+#nNext{color:var(--t-ink)}
+.nb::after{content:"";position:absolute;left:2px;right:2px;bottom:12px;height:1px;background:currentColor;transform:scaleX(0);transform-origin:0 50%;transition:transform .55s var(--ease)}
+#nNext::after{transform:scaleX(1)}@media (hover:hover){.nb:hover::after{transform:scaleX(1)}}
+#moi button{position:relative;height:44px;border:0!important;border-radius:0;background:none!important;box-shadow:none!important;padding:0 2px;font:500 11px/1 var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--t-ink)}
+#moi button::after{content:"";position:absolute;left:2px;right:2px;bottom:11px;height:1px;background:currentColor}#moi button.x2{color:var(--t-muted)}#moi button.x2::after{opacity:.4}
+#moi small{font:300 12px var(--sans);color:var(--t-gold)}#moi{gap:20px}
+
+/* --- подписи планет: та же "косая + подчёркивание", что в образце; цвет планеты остаётся тонким намёком --- */
+.co path{stroke:color-mix(in srgb,var(--pc) 45%,#E9E3D8);stroke-width:1;filter:drop-shadow(0 0 3px color-mix(in srgb,var(--pc) 70%,transparent))}
+.co span{font:400 14px/1 var(--sans);letter-spacing:.03em;color:var(--t-ink);text-shadow:0 0 1px #000,0 1px 4px rgba(0,0,0,.9),0 0 12px color-mix(in srgb,var(--pc) 55%,transparent)}
+.co.big span{font:400 18px/1 var(--serif);letter-spacing:0}
+.co.sm span{font-size:10.5px;font-weight:400}.co.big.sm span{font-size:13px}
+
+/* --- подпись выбранной планеты внизу: заголовок Playfair, действия словами с линией --- */
+#cap h2{font:400 clamp(28px,6.4vw,44px)/1.15 var(--serif);letter-spacing:0;margin:0 0 4px;text-shadow:0 0 1px rgba(0,0,0,.9),0 2px 18px rgba(0,0,0,.75),0 0 30px color-mix(in srgb,var(--pc,#E9E3D8) 45%,transparent)}
+#cap p{font:300 14px/1.5 var(--sans);color:var(--t-muted)}
+#cap p b{color:var(--t-ink);font-weight:500}
+#cap .go{all:unset;position:relative;display:inline-flex;align-items:center;min-height:44px;margin:0 10px;padding:0 2px;cursor:pointer;font:500 11px/1 var(--sans);letter-spacing:.24em;text-transform:uppercase;color:var(--t-ink);animation:none}
+#cap .go::after{content:"";position:absolute;left:2px;right:2px;bottom:11px;height:1px;background:color-mix(in srgb,var(--pc,#E9E3D8) 40%,#E9E3D8);transform-origin:0 50%;animation:tDraw .8s var(--draw) both}
+#cap .go.in{padding-left:28px}#cap .go.in::before{content:"";position:absolute;left:0;top:50%;width:18px;height:1px;background:var(--t-acc);opacity:.7}
+@keyframes tDraw{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+
+/* --- нить от выбранной планеты к списку справа: горизонталь, коса, подчёркивание заголовка, ствол, ветки к пунктам --- */
+#thr{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:4;overflow:visible}
+#thr path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+#thL{stroke:var(--t-acc);stroke-width:1;opacity:.8;stroke-dasharray:1 1;stroke-dashoffset:1;transition:stroke-dashoffset .5s var(--draw) .55s}
+#thr.on #thL{stroke-dashoffset:0;transition:stroke-dashoffset .6s var(--draw)}
+#thG{stroke:url(#thGr);stroke-width:1;opacity:0}
+#thS{stroke:#FFF6DE;stroke-width:1.6;stroke-dasharray:.06 2;stroke-dashoffset:.06;opacity:0;filter:drop-shadow(0 0 3px rgba(255,236,190,.9))}
+#thr.on #thS{animation:thSp 16s ease-in-out 1.6s infinite}
+@keyframes thSp{0%{stroke-dashoffset:.06;opacity:0}1%{opacity:.55}10%{opacity:.55}11%{stroke-dashoffset:-1;opacity:0}100%{stroke-dashoffset:-1;opacity:0}}
+#thD{fill:var(--t-acc);opacity:0;transition:opacity .3s}#thr.on #thD{opacity:.9;transition:opacity .4s .1s}
+
+#side{right:max(18px,env(safe-area-inset-right,0px));transform:translate(0,-50%);display:block;width:min(300px,50vw);max-width:none;max-height:64vh;padding:4px 0 8px;gap:0;opacity:1;visibility:hidden;transition:visibility 0s 1.2s;overflow-x:hidden}
+#side.on{visibility:visible;transform:translate(0,-50%);transition:none}
+#side.snap,#side.snap *,#side.snap *::before,#side.snap *::after{transition:none!important}
+#side .sh{position:relative;padding:0 2px 9px 0;opacity:0;transform:translate3d(16px,0,0);transition:opacity .4s var(--ease) .5s,transform .5s var(--ease) .5s}
+#side .sh b{display:block;font:400 22px/1.15 var(--serif);color:var(--t-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#side .sh small{display:block;margin-top:5px;padding:0;font:500 9.5px/1.3 var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--t-muted)}
+#side .sh::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:var(--t-acc);opacity:.85;transform:scaleX(0);transform-origin:0 50%;transition:transform .5s var(--draw) .35s}
+#side.on .sh{opacity:1;transform:none;transition:opacity .7s var(--ease) .45s,transform .9s var(--ease) .45s}
+#side.on .sh::after{transform:scaleX(1);transition:transform .7s var(--draw) .5s}
+#side ul{list-style:none;margin:0;padding:0}
+/* мягкая тёмная подложка, чтобы список читался поверх планет */
+#side::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 75% 60% at 55% 50%,rgba(10,10,9,.62),rgba(10,10,9,.3) 60%,transparent 88%);opacity:0;transition:opacity .5s .5s;pointer-events:none}
+#side.on::before{opacity:1;transition:opacity .6s .3s}
+#side>*{position:relative}
+#side li{position:relative}
+#side li::before{content:"";position:absolute;left:0;top:0;bottom:0;width:1px;background:var(--t-acc);opacity:.7;transform:scaleY(0);transform-origin:50% 0;transition:transform .16s linear calc(var(--rk,0)*.06s)}
+#side li:last-child::before{bottom:20px}
+#side li::after{content:"";position:absolute;left:0;top:calc(100% - 20px);width:17px;height:1px;background:var(--t-acc);opacity:.7;transform:rotate(35deg) scaleX(0);transform-origin:0 50%;transition:transform .25s var(--ease) calc(var(--rk,0)*.06s)}
+#side.on li::before{transform:none;transition:transform .17s linear calc(1.1s + var(--k)*.14s)}
+#side.on li::after{transform:rotate(35deg);transition:transform .45s var(--ease) calc(1.16s + var(--k)*.14s)}
+#side button{all:unset;box-sizing:border-box;position:relative;display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:4px 2px 0 24px;cursor:pointer;
+  font:300 16px/1.2 var(--sans);color:var(--t-ink);opacity:0;transform:translate3d(24px,0,0);-webkit-tap-highlight-color:transparent;
+  transition:opacity .3s var(--ease) calc(var(--rk,0)*.06s),transform .4s var(--ease) calc(var(--rk,0)*.06s),color .4s}
+#side.on button{opacity:1;transform:none;pointer-events:auto;transition:opacity .7s var(--ease) calc(1.24s + var(--k)*.14s),transform .9s var(--ease) calc(1.24s + var(--k)*.14s),color .4s}
+#side button span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#side button i{flex:none;width:7px;height:7px;border-radius:50%;background:var(--pc);box-shadow:0 0 8px var(--pc);transition:all .4s var(--ease)}
+#side button::after{content:"";position:absolute;left:14px;right:0;bottom:10px;height:1px;background:var(--t-line2);transition:background .4s}
+@media (hover:hover){#side button:hover::after{background:var(--t-acc)}}
+#side button.in{color:var(--t-faint);border:0}#side button.in i{background:transparent;box-shadow:none;border:1px solid var(--pc);width:5px;height:5px}
+#side button.in::after{background:var(--t-line)}
+#side button:focus-visible{outline:none}#side button:focus-visible::after{background:var(--t-acc)}
+
+/* --- окна (установка, пароль планеты, правка, страница): затемнение, узкая колонка, строки поднимаются по очереди, закрытие той же дорогой --- */
+.mdl{display:flex!important;visibility:hidden;opacity:0;pointer-events:none;background:rgba(15,15,14,.7);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);transition:opacity .8s var(--ease),visibility 0s .8s}
+.mdl.on{visibility:visible;opacity:1;pointer-events:auto;transition:opacity .9s var(--ease)}
+#setM{background:none;-webkit-backdrop-filter:none;backdrop-filter:none;pointer-events:none!important}#setM.on .mp{pointer-events:auto}
+#askM{background:rgba(15,15,14,.45)}
+.mp{background:rgba(18,18,17,.97);border:0;border-top:1px solid var(--t-line2);border-radius:0!important;color:var(--t-ink);font:300 15px/1.55 var(--sans);box-shadow:none!important;transform:translate3d(0,22px,0);transition:transform 1s var(--ease);padding:22px 22px calc(22px + env(safe-area-inset-bottom,0px))}
+#askM .mp{animation:none;border-color:var(--t-line2)}
+.mdl.on .mp{transform:none}
+.mp>*{opacity:0;transform:translate3d(0,10px,0);transition:opacity .45s var(--ease),transform .5s var(--ease)}
+.mdl.on .mp>*{opacity:1;transform:none;transition:opacity .9s var(--ease),transform 1s var(--ease)}
+.mdl.on .mp>:nth-child(1){transition-delay:.2s}.mdl.on .mp>:nth-child(2){transition-delay:.34s}.mdl.on .mp>:nth-child(3){transition-delay:.48s}.mdl.on .mp>:nth-child(n+4){transition-delay:.62s}
+#glk{background:var(--t-bg0)}#glk .mp{background:none;border-top:0;max-width:360px;text-align:center}
+#glk .mp>*{animation:tUp 1s var(--ease) both}#glk .mp>:nth-child(2){animation-delay:.15s}#glk .mp>:nth-child(3){animation-delay:.3s}#glk .mp>:nth-child(n+4){animation-delay:.45s}
+#glk .mp h3{justify-content:center}#glk .bar{justify-content:center}
+@keyframes tUp{from{opacity:0;transform:translate3d(0,12px,0)}to{opacity:1;transform:none}}
+.mp h3{font:400 26px/1.2 var(--serif);letter-spacing:0;margin:0 0 12px}
+.mp p{color:var(--t-muted);font:300 15px/1.55 var(--sans)}
+.mp input[type=password],.mp input[type=text]{background:none;border:0;border-bottom:1px solid var(--t-line2);border-radius:0;font:300 17px var(--sans);letter-spacing:.06em;text-align:center;padding:12px 4px;color:var(--t-ink);transition:border-color .4s}
+.mp input:focus{outline:none;border-bottom-color:var(--t-acc)}
+#glkE,#lkE{color:var(--t-gold)!important;font:300 14px var(--sans)!important;letter-spacing:.02em}
+.mp .bar{gap:28px;margin-top:16px}
+.shake{animation:tShake .42s var(--ease)!important}
+@keyframes tShake{20%{transform:translateX(-8px)}40%{transform:translateX(7px)}60%{transform:translateX(-4px)}80%{transform:translateX(2px)}}
+/* закрыть: круг 46 px, внутри две тонкие полоски крестом */
+.mp .x,#kd .x{position:relative;width:46px;height:46px;border:1px solid rgba(233,227,216,.32);border-radius:50%;background:none;color:transparent;font-size:0;flex:none;cursor:pointer;transition:border-color .4s}
+.mp .x::before,.mp .x::after{content:"";position:absolute;left:14px;right:14px;top:50%;height:1px;background:var(--t-acc);transform:rotate(45deg);transition:transform .5s var(--ease)}
+.mp .x::after{transform:rotate(-45deg)}
+@media (hover:hover){.mp .x:hover{border-color:var(--t-acc)}.mp .x:hover::before{transform:rotate(135deg)}.mp .x:hover::after{transform:rotate(45deg)}}
+#kd .x{color:var(--t-ink);font:200 16px/1 var(--sans)}
+.stp i{background:none;border:1px solid var(--t-line2);font:400 13px var(--serif)}
+.ask-h b{font:400 22px/1.2 var(--serif)}.ask-h span{color:var(--t-muted);font:300 14px/1.4 var(--sans)}.ask-h img{box-shadow:none;border-radius:12px}
+.ed-r{border-bottom-color:var(--t-line)}.ed-r input[type=checkbox],.kc input,#kd input[type=range]{accent-color:#E9E3D8}
+.ed-h,.kf>span{font:500 10px var(--sans);letter-spacing:.24em;color:var(--t-muted)}
+/* правка карты: та же графитовая панель, поля - одна нижняя линия */
+#kd{background:rgba(18,18,17,.95);border-radius:0;border-color:var(--t-line2);font:300 14px/1.45 var(--sans)}
+.kd-top b{font:400 20px var(--serif)}#kd h4{font:400 18px var(--serif)}
+#kd input[type=text],#kd input[type=url],#kd select,#kd textarea,.ksel,.kjs{border:0;border-bottom:1px solid var(--t-line2);border-radius:0;background:rgba(255,255,255,.03);font-family:var(--sans)}
+#kd select option,.ksel option{background:#181817}
+.kd-row{gap:6px 22px}
+#kdHint,#kdMsg,#edMsg{color:var(--t-gold)}
+
+/* --- панели поверх космоса: мир планеты (полки), группы MAX, список всех планет ---
+   одна непрерывная линия: верхняя линия справа налево -> ствол колонки -> коса -> подчёркивание заголовка -> ствол пунктов -> ветки к каждому пункту */
+#mir,#lst,#atm{transition:opacity .6s var(--ease)}
+#mir{background:none}
+#mir::before{background:var(--photo,none) center/cover no-repeat;opacity:.18;inset:0}
+#mir::after{content:"";position:absolute;inset:0;z-index:-1}
+#mir .atin,#lst .atin,#atm .atin{background:linear-gradient(180deg,rgba(15,15,14,.93),rgba(15,15,14,.82) 40%,rgba(15,15,14,.93)),radial-gradient(ellipse 70% 40% at 50% 0%,color-mix(in srgb,var(--mc,#E9E3D8) 22%,transparent),transparent 70%);
+  justify-content:flex-start;gap:0;padding-top:calc(78px + env(safe-area-inset-top,0px))}
+#mir,#lst,#atm{-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)} /* размытие на слое, а не на прокрутке - иначе "Назад" уезжает вместе со списком */
+#mir{background:transparent}
+#lst{background:transparent}
+#atm::before{opacity:.45}
+.atin h2,#lst .atin h2{font:400 clamp(36px,7vw,60px)/1.1 var(--serif);letter-spacing:0;margin:0;text-shadow:none;color:var(--t-ink)}
+.atin>p{margin:10px 0 0!important;font:500 10.5px/1.4 var(--sans)!important;letter-spacing:.26em;text-transform:uppercase;color:var(--t-muted)!important;text-shadow:none!important}
+.atin h2,.atin>p,#mir .big{opacity:0;transform:translate3d(0,12px,0);transition:opacity .4s var(--ease),transform .5s var(--ease)}
+#mir.on .atin h2,#lst.on .atin h2,#atm.on .atin h2,#mir.on .atin>p,#lst.on .atin>p,#atm.on .atin>p,#mir.on .big{opacity:1;transform:none;transition:opacity .9s var(--ease) .1s,transform 1s var(--ease) .1s}
+#mir.on .atin>p,#lst.on .atin>p,#atm.on .atin>p{transition-delay:.22s}
+.out .atin h2,.out .atin>p,#mir.out .big{opacity:0!important;transform:translate3d(0,-14px,0)!important;transition:opacity .45s var(--ease) .35s,transform .5s var(--ease) .35s!important}
+/* "Открыть дашборд" - слово с полоской слева, которая дугой уходит под него */
+#mirG .big{margin:22px 0 0}
+body:has(#mir.on,#lst.on,#atm.on,#sup.on) :is(#topB,#lstB,#zm,#back,#nav,#cap,#side,#thr,#labels,#moi){visibility:hidden!important}
+#mir .big{display:inline-flex;align-items:center;width:auto;min-height:46px;margin:26px 0 0;padding:0 2px 0 40px;position:relative;background:none;box-shadow:none;border-radius:0;font:500 12px/1.3 var(--sans);letter-spacing:.24em;text-transform:uppercase;color:var(--t-ink);text-align:left}
+#mir .big::before{content:"";position:absolute;left:0;top:50%;width:26px;height:1px;background:var(--mc,var(--t-acc))}
+#mir .big::after{content:"";position:absolute;left:40px;right:2px;bottom:10px;height:1px;background:var(--t-acc);transform:scaleX(0);transform-origin:0 50%;transition:transform .7s var(--draw)}
+@media (hover:hover){#mir .big:hover::after{transform:scaleX(1)}}
+/* верхняя линия, от неё колонки */
+.avs,#lstL{position:relative;display:grid!important;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:48px 44px;width:min(1080px,100%)!important;margin-top:34px;padding-top:44px;flex-direction:initial}
+#lstL{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.avs::before,#lstL::before{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:linear-gradient(270deg,var(--t-acc),rgba(233,227,216,.16));transform:scaleX(0);transform-origin:100% 50%;transition:transform .6s var(--draw) .6s}
+.on .avs::before,.on #lstL::before{transform:scaleX(1);transition:transform .9s var(--ease) .15s}
+/* искра по верхней линии раз в 16 с */
+.avs::after,#lstL::after{content:"";position:absolute;top:-1px;height:3px;width:90px;left:-90px;background:linear-gradient(90deg,transparent,rgba(255,250,235,.95),transparent);opacity:0;pointer-events:none}
+.on .avs::after,.on #lstL::after{animation:tGl 16s ease-in-out 2.2s infinite}
+@keyframes tGl{0%{opacity:0;left:100%}1.5%{opacity:.5}10%{opacity:.5}11.5%{opacity:0;left:-90px}100%{opacity:0;left:-90px}}
+/* колонка */
+.shelf,#lst .lg{position:relative;width:auto!important;margin:0;padding:0 0 0 30px;background:none!important;border:0!important;border-radius:0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  opacity:0;transform:translate3d(0,14px,0);transition:opacity .5s var(--ease) calc(var(--rk,0)*.1s),transform .6s var(--ease) calc(var(--rk,0)*.1s);display:block!important}
+.on .shelf,.on #lst .lg,#lst.on .lg{opacity:1;transform:none;transition:opacity .9s var(--ease) calc(.55s + var(--k)*.22s),transform 1s var(--ease) calc(.55s + var(--k)*.22s)}
+.out .shelf,#lst.out .lg{opacity:0!important;transform:translate3d(0,-22px,0)!important;transition:opacity .5s var(--ease) calc(var(--rk,0)*.09s),transform .6s var(--ease) calc(var(--rk,0)*.09s)!important}
+.shelf::before,#lst .lg::before{content:"";position:absolute;left:0;top:-44px;height:calc(44px + var(--chh,46px) - 18px);width:1px;background:var(--t-acc);opacity:.8;transform:scaleY(0);transform-origin:50% 0;transition:transform .2s linear}
+.on .shelf::before,#lst.on .lg::before{transform:none;transition:transform .32s linear calc(.62s + var(--k)*.22s)}
+.shelf h3,#lst .lg h3{position:relative;margin:0!important;padding:0 2px 12px 0;text-align:left;font:400 clamp(24px,2.6vw,32px)/1.2 var(--serif)!important;letter-spacing:0!important;text-transform:none!important;color:var(--t-ink)!important;border-bottom:1px solid var(--t-line)}
+.shelf h3::before,#lst .lg h3::before{content:"";position:absolute;left:-30px;bottom:17px;width:35px;height:1px;background:var(--t-acc);opacity:.8;transform:rotate(31deg) scaleX(0);transform-origin:0 50%;transition:transform .2s var(--ease)}
+.on .shelf h3::before,#lst.on .lg h3::before{transform:rotate(31deg);transition:transform .45s var(--ease) calc(.9s + var(--k)*.22s)}
+.shelf h3::after,#lst .lg h3::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;background:var(--t-acc);transform:scaleX(0);transform-origin:0 50%;transition:transform .45s var(--draw)}
+.on .shelf h3::after,#lst.on .lg h3::after{transform:scaleX(1);transition:transform .75s var(--draw) calc(1.05s + var(--k)*.22s)}
+/* пункты: ствол слева от подчёркивания вниз, к каждому пункту коса, пункт выкатывается */
+.shelf>div,#lst .lg .its{position:relative;display:flex!important;flex-direction:column;align-items:stretch;justify-content:flex-start!important;flex-wrap:nowrap!important;gap:0!important;padding-top:4px}
+.shelf .av,#lst .li{all:unset;box-sizing:border-box;position:relative;display:flex;align-items:center;gap:12px;width:100%!important;min-height:46px;padding:6px 2px 0 26px;cursor:pointer;
+  font:300 17px/1.25 var(--sans);color:var(--t-ink);text-decoration:none;text-align:left;text-shadow:none;animation:none!important;-webkit-tap-highlight-color:transparent;
+  opacity:0;transform:translate3d(-26px,0,0);transition:opacity .3s var(--ease),transform .4s var(--ease)}
+.on .shelf .av,#lst.on .li{opacity:1;transform:none;transition:opacity .7s var(--ease) calc(1.3s + var(--k)*.22s + var(--j,0)*.09s),transform .9s var(--ease) calc(1.3s + var(--k)*.22s + var(--j,0)*.09s)}
+.out .shelf .av,#lst.out .li{opacity:0!important;transform:translate3d(-20px,0,0)!important;transition:opacity .3s var(--ease),transform .4s var(--ease)!important}
+.shelf>div::before,#lst .lg .its::before{content:"";position:absolute;left:0;top:0;bottom:19px;width:1px;background:var(--t-acc);opacity:.6;transform:scaleY(0);transform-origin:50% 0;transition:transform .3s linear}
+.on .shelf>div::before,#lst.on .lg .its::before{transform:none;transition:transform .6s linear calc(1.1s + var(--k)*.22s)}
+.shelf .av::after,#lst .li::after{opacity:0!important}
+.on .shelf .av::after,#lst.on .li::after{opacity:.6!important;transition:opacity .4s calc(1.45s + var(--k)*.22s + var(--j,0)*.09s)}
+.shelf .av::after,#lst .li::after{content:"";position:absolute;left:0;top:calc(100% - 19px);width:17px;height:1px;background:var(--t-acc);opacity:.6;transform:rotate(35deg);transform-origin:0 50%}
+.shelf .av i,#lst .li i{all:unset;flex:none;width:7px;height:7px;border-radius:50%;font-size:0;background:var(--ac);box-shadow:0 0 8px var(--ac)}
+.shelf .av small,#lst .li small{margin:0 0 0 auto;padding-left:10px;font:500 9.5px/1.3 var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--t-gold);white-space:nowrap;opacity:.85}
+.shelf .av.soon,#lst .li.soon{color:var(--t-faint);cursor:default}.shelf .av.soon i,#lst .li.soon i{background:transparent;box-shadow:none;border:1px solid var(--t-faint);width:5px;height:5px}
+.shelf .av.soon small,#lst .li.soon small{color:var(--t-faint)}
+/* под словом линия, при наведении - светлая */
+.shelf a.av>.ul,#lst a.li>.ul{display:none}
+.shelf a.av,#lst a.li{background-image:linear-gradient(var(--t-acc),var(--t-acc))!important;background-repeat:no-repeat!important;background-position:14px calc(100% - 9px)!important;background-size:0 1px!important;transition:opacity .3s var(--ease),transform .4s var(--ease),background-size .55s var(--ease)}
+@media (hover:hover){.shelf a.av:hover,#lst a.li:hover{background-size:calc(100% - 14px) 1px!important}}
+.shelf a.av:active,#lst a.li:active{background-size:calc(100% - 14px) 1px!important}
+.shelf .idea{margin:0;padding:14px 0 0 0;color:var(--t-muted)!important;font:300 15px/1.55 var(--sans)!important;text-align:left!important;text-shadow:none}
+#lst .li span{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+#lst .li span small{margin:0;padding:0;font:300 11px/1.3 var(--sans);letter-spacing:.04em;text-transform:none;color:var(--t-faint);overflow:hidden;text-overflow:ellipsis}
+#lst .li b{flex:none;width:9px;height:9px;margin-right:4px;border-top:1px solid var(--t-muted);border-right:1px solid var(--t-muted);font-size:0;transform:rotate(45deg)}
+#lst .li.sub{margin:0;width:100%;padding-left:40px;font-size:15px;min-height:42px}
+#lst .li.sub::after{width:31px}
+/* "Назад" в панелях - сверху слева, как липкая шапка */
+#mirBack,#lstBack,#atBack,#supBack{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));left:max(16px,env(safe-area-inset-left,0px));z-index:3;min-height:46px}
+#warpGo{gap:30px}
+/* "Поддержать" */
+#sup{background:radial-gradient(ellipse at 50% 20%,rgba(217,203,168,.16),transparent 60%),var(--t-bg0)}
+.sbox h2{font:400 clamp(30px,6vw,44px)/1.15 var(--serif);color:var(--t-ink);text-shadow:none}
+.sbox p{color:var(--t-muted);font:300 15px/1.6 var(--sans)}
+.sbox img{border-radius:0;box-shadow:none}
+.coop{border:0;border-top:1px solid var(--t-line2);border-radius:0;padding:14px 0 0}
+.coop h3{font:400 22px var(--serif);color:var(--t-ink)}
+#warp b{font:400 clamp(30px,8vw,56px)/1.1 var(--serif)}
+#warpA{padding:0 2px}
+
+/* телефон: без размытия под слоями, плотнее затемнение */
+@media (max-width:760px),(hover:none){
+  .mdl{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(15,15,14,.82)}
+  #mir,#lst,#atm{-webkit-backdrop-filter:none;backdrop-filter:none}#mir .atin,#lst .atin{background:rgba(15,15,14,.93)}#atm .atin{background:rgba(15,15,14,.84)}
+  #kd{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(18,18,17,.97)}
+  .avs,#lstL{grid-template-columns:1fr!important;gap:34px;padding-top:30px;margin-top:26px}
+  .shelf::before,#lst .lg::before{top:-34px;height:calc(34px + var(--chh,46px) - 18px)}
+  /* ствол слева непрерывный: от колонки к колонке по одной линии */
+  .shelf:not(:last-child)::before,#lst .lg:not(:last-child)::before{height:calc(100% + 34px)}
+  #side{width:min(200px,50vw);padding:10px 0 12px}#side .sh b{font-size:18px}#side .sh small{display:none}#side button{font-size:14px;min-height:42px}
+  #topB{left:calc(max(16px,env(safe-area-inset-left,0px)) + 96px)}
+  #nav{gap:20px}
+}
+@media (prefers-reduced-motion:reduce){
+  #thr *,#side *,#side *::before,#side *::after,.mdl,.mp,.mp>*,.atin *,.atin *::before,.atin *::after,.avs::after{animation-duration:.01s!important;animation-delay:0s!important;transition-duration:.01s!important;transition-delay:0s!important}
+}
 </style>
 
 <canvas id="c" aria-label="Портал: полёт сквозь звёзды к направлениям"></canvas>
@@ -242,17 +503,18 @@ body.kedit #cap,body.kedit #nav,body.kedit #back,body.kedit #side{display:none!i
 <div id="visB" aria-live="polite"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span id="visBN">-</span></div>
 <button id="hint" type="button">Полетели вперёд <b>↓</b></button>
 <div id="vis" title="Посещения сайтов"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span id="visN">-</span></div>
-<button id="back" type="button" aria-label="Назад">←</button>
+<button id="back" class="back" type="button" aria-label="Назад"><span class="tx">Назад</span></button>
 <button id="topB" type="button" aria-label="Посмотреть сверху" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg><span>Сверху</span></button>
 <button id="snd" type="button" aria-label="Голос-проводник" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="w" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/></svg></button>
 <button id="lstB" type="button" aria-label="Все планеты списком"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1"/><circle cx="3.5" cy="12" r="1"/><circle cx="3.5" cy="18" r="1"/></svg><span>Список</span></button>
-<div id="lst" role="dialog" aria-label="Все планеты списком"><div class="atin"><h2>Все планеты</h2><p>Нажми - и сайт откроется</p><div class="lg" id="lstL"></div><button class="btn" id="lstBack" type="button">← Назад в портал</button></div></div>
+<div id="lst" role="dialog" aria-label="Все планеты списком"><div class="atin"><h2>Все планеты</h2><p>Нажми - и сайт откроется</p><div class="lgs" id="lstL"></div><button class="btn back" id="lstBack" type="button"><span class="tx">Назад</span></button></div></div>
 <div id="labels"><button id="farL" class="lb idea" type="button" style="display:none">Портал</button></div>
 <div id="side" aria-label="Что держит планета"></div>
+<svg id="thr" aria-hidden="true"><path id="thL" pathLength="1"/><path id="thS" pathLength="1"/><circle id="thD" r="2"/></svg>
 <div id="moi" aria-live="polite"><button id="moiS" type="button">💾 Сохранить</button><button id="moiX" class="x2" type="button">Как было</button><small id="moiT"></small></div>
 <div id="cap" aria-live="polite"><h2 id="capT"></h2><p id="capP"></p></div>
-<div id="atm" role="dialog" aria-label="Группы MAX"><div class="atin"><h2>Группы MAX</h2><p>Выбери свою группу и вступай</p><div class="avs" id="avs"></div><button class="btn" id="atBack" type="button">← Назад в портал</button></div></div>
-<div id="mir" role="dialog" aria-label="Внутри планеты"><div class="atin"><h2 id="mirT"></h2><p id="mirP"></p><div class="avs" id="mirL"></div><button class="btn" id="mirBack" type="button">← Назад в портал</button></div></div>
+<div id="atm" role="dialog" aria-label="Группы MAX"><div class="atin"><h2>Группы MAX</h2><p>Выбери свою группу и вступай</p><div class="avs" id="avs"></div><button class="btn back" id="atBack" type="button"><span class="tx">Назад</span></button></div></div>
+<div id="mir" role="dialog" aria-label="Внутри планеты"><div class="atin"><h2 id="mirT"></h2><p id="mirP"></p><div id="mirG"></div><div class="avs" id="mirL"></div><button class="btn back" id="mirBack" type="button"><span class="tx">Назад</span></button></div></div>
 <div id="sup" role="dialog" aria-label="Поддержать проект"><div class="sbox">
   <h2>Поддержать проект</h2>
   <p>Каждое пожертвование идёт на занятия для детей и молодёжи села: оборудование для кружков, материалы, поездки на соревнования.</p>
@@ -260,10 +522,10 @@ body.kedit #cap,body.kedit #nav,body.kedit #back,body.kedit #side{display:none!i
   <p>Отсканируйте в приложении банка (раздел "Оплата по QR"): откроется перевод на счёт организации, сумму указываете сами.</p>
   <div class="row"><a class="btn" href="qr-podderzhka.png" download="SPEKTR-podderzhka-QR.png">⬇ Сохранить QR-код</a></div>
   <div class="coop"><h3>Сотрудничество</h3><p id="coopT">Контакты для сотрудничества скоро появятся здесь.</p></div>
-  <button class="btn" id="supBack" type="button">← Назад в портал</button>
+  <button class="btn back" id="supBack" type="button"><span class="tx">Назад</span></button>
 </div></div>
 <div id="flash"></div>
-<div id="warp"><div class="wbox"><b id="warpT"></b><div id="warpGo"><a id="warpA" class="btn" target="_blank" rel="noopener">Открыть ›</a><button id="warpX" class="btn" type="button">← Назад в портал</button></div></div></div>
+<div id="warp"><div class="wbox"><b id="warpT"></b><div id="warpGo"><a id="warpA" class="btn" target="_blank" rel="noopener">Открыть ›</a><button id="warpX" class="btn back" type="button"><span class="tx">Назад</span></button></div></div></div>
 <div id="nav"><button id="nPrev" class="nb" type="button"></button><button id="nNext" class="nb" type="button"></button></div>
 <button id="inst" class="tb" type="button">📲 Установить</button>
 <div id="instM" class="mdl" role="dialog" aria-modal="true" aria-label="Установка"><div class="mp"><h3>Портал на телефон <button class="x" type="button" data-x>✕</button></h3><div id="instI"></div></div></div>
@@ -968,9 +1230,30 @@ function toggleKid(p,k){ if(SHUT[p.id]){ delete SHUT[p.id]; kidsOf(p.id).forEach
   k.wait=0; moiTouch(true); p.bst=1; rip.n=p; rip.t=0; speak(k.n+(inBox(p,k)?'. Внутри.':'. Снаружи.')); try{ navigator.vibrate&&navigator.vibrate(12); }catch(e){} if(sel===p) selCap(p); else if(cur===p&&st==='node') showCap(p); sideKey=''; }
 var sideEl=document.getElementById('side'), sideN=null, sideKey='';
 function sideUI(n){ var ks=n?kidsOf(n.id):[], key=n?n.id+':'+ks.map(function(m){ return m.id+(inBox(n,m)?1:0); }).join(','):''; if(key===sideKey) return; sideKey=key;
-  if(!n){ sideEl.classList.remove('on'); sideN=null; return; } var re=sideN!==n||sideEl.children.length!==ks.length+1; sideN=n;
-  if(re){ sideEl.innerHTML='<small>нажми - свернуть или развернуть</small>'; ks.forEach(function(m){ var b=document.createElement('button'); b.type='button'; b.style.setProperty('--pc',m.c); b.innerHTML='<i></i><span>'+esc(m.n)+(kidsOf(m.id).length?' ('+kidsOf(m.id).length+')':'')+'</span>'; b.onclick=function(){ if(sideN&&byId[m.id]) toggleKid(sideN,m); }; sideEl.appendChild(b); }); }
-  ks.forEach(function(m,i){ var b=sideEl.children[i+1]; b.classList.toggle('in',inBox(n,m)); b.setAttribute('aria-pressed',inBox(n,m)?'false':'true'); b.title=inBox(n,m)?'Развернуть':'Свернуть'; }); sideEl.classList.add('on'); }
+  if(!n){ sideEl.classList.remove('on'); sideN=null; return; } var re=sideN!==n||sideEl.querySelectorAll('li').length!==ks.length; sideN=n;
+  /* 08.12.2026 список в стиле образца: заголовок с подчёркиванием, ствол слева и коса к каждому пункту; к заголовку тянется нить от планеты (thrUI) */
+  if(re){ if(sideEl.classList.contains('on')){ sideEl.classList.add('snap'); sideEl.classList.remove('on'); void sideEl.offsetWidth; sideEl.classList.remove('snap'); }
+    sideEl.innerHTML='<div class="sh"><b></b><small>нажми - убрать внутрь или выпустить</small></div><ul></ul>'; sideEl.querySelector('.sh b').textContent=n.n; var ul=sideEl.querySelector('ul');
+    ks.forEach(function(m,i){ var li=document.createElement('li'), b=document.createElement('button'); li.style.setProperty('--k',i); li.style.setProperty('--rk',ks.length-1-i); b.type='button'; b.style.setProperty('--pc',m.c); b.innerHTML='<i></i><span>'+esc(m.n)+(kidsOf(m.id).length?' ('+kidsOf(m.id).length+')':'')+'</span>'; b.onclick=function(){ if(sideN&&byId[m.id]) toggleKid(sideN,m); }; li.appendChild(b); ul.appendChild(li); });
+    void sideEl.offsetWidth; }
+  sideEl.querySelectorAll('button').forEach(function(b,i){ var m=ks[i]; if(!m) return; b.classList.toggle('in',inBox(n,m)); b.setAttribute('aria-pressed',inBox(n,m)?'false':'true'); b.title=inBox(n,m)?'Выпустить':'Убрать внутрь'; }); sideEl.classList.add('on'); }
+/* нить от выбранной планеты к заголовку списка справа: горизонталь, потом коса (около 31°) прямо в подчёркивание заголовка */
+var thrEl=document.getElementById('thr'), thL=document.getElementById('thL'), thS=document.getElementById('thS'), thD=document.getElementById('thD');
+function thrUI(){ var on=false, n=sideN;
+  if(n&&sideEl.classList.contains('on')&&!fly&&n.g.visible&&inside.visible){ n.g.getWorldPosition(v); var d=v.distanceTo(C.position); v.project(C);
+    if(v.z<1){ var fpx=innerHeight/2/Math.tan(C.fov*Math.PI/360), px=(v.x*.5+.5)*innerWidth, py=(-v.y*.5+.5)*innerHeight, rp=n.s*(n.gs||1)/d*fpx+8, h=sideEl.querySelector('.sh');
+      if(h){ var r=h.getBoundingClientRect(), tx=r.left, ty=r.bottom-.5, x0=px+rp;
+        if(r.width&&x0<tx-24){ var k=tx-Math.abs(ty-py)*1.664; if(k<x0+12) k=x0+12; var dd='M'+x0.toFixed(1)+' '+py.toFixed(1)+'H'+k.toFixed(1)+'L'+tx.toFixed(1)+' '+ty.toFixed(1);
+          if(dd!==thrEl._d){ thrEl._d=dd; thL.setAttribute('d',dd); thS.setAttribute('d',dd); thD.setAttribute('cx',x0.toFixed(1)); thD.setAttribute('cy',py.toFixed(1)); } on=true; } } } }
+  if(on!==thrEl._on){ thrEl._on=on; thrEl.classList.toggle('on',on); } }
+/* панели поверх космоса: номера колонок и пунктов для очереди появления, высота заголовка - чтобы коса точно сходилась с подчёркиванием */
+var RED_T=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function tGeo(root){ var ss=root.querySelectorAll('.shelf,.lg'), N=ss.length; ss.forEach(function(q,k){ q.style.setProperty('--k',k); q.style.setProperty('--rk',N-1-k); var h=q.querySelector('h3'); if(h&&h.offsetHeight) q.style.setProperty('--chh',h.offsetHeight+'px');
+  q.querySelectorAll('.av,.li').forEach(function(a,j){ a.style.setProperty('--j',Math.min(j,8)); }); }); if(window.__fxAll) window.__fxAll(); }
+/* закрытие = открытие наоборот: колонки уходят вверх с конца, потом слой гаснет */
+function tShut(el,cb){ if(RED_T||!el.classList.contains('on')){ cb(); return; } if(el._sh) return; el._sh=1; el.classList.add('out'); setTimeout(function(){ el._sh=0; el.classList.remove('out'); cb(); },760); }
+if(document.fonts&&document.fonts.ready) document.fonts.ready.then(function(){ if(typeof atmEl!=='undefined') tGeo(atmEl); });
+addEventListener('resize',function(){ if(tShut._w===innerWidth) return; tShut._w=innerWidth; [mirEl,lstEl,atmEl].forEach(function(e){ if(e) tGeo(e); }); });
 function holds(n){ return n.kind!=='off'&&n.kind!=='set'&&n.kind!=='support'&&kidsOf(n.id).length>0; } /* держит нити - нажатием собирает и выпускает (Спектр тоже) */
 function inBox(p,k){ return !!(SHUT[p.id]||TUCK[k.id]); }
 function allIn(n){ return kidsOf(n.id).every(function(m){ return inBox(n,m); }); }
@@ -1037,7 +1320,7 @@ function enter(n){ var W=isWorld(n); if(n.m&&!lkOk(n.m)&&!EDW){ lkAsk(n.m,functi
         /* сам браузер не даёт открыть новую вкладку без нажатия - показываем кнопку "Открыть" */
         var wa=document.getElementById('warpA'), done=function(){ warp.classList.remove('on','ask'); camP.copy(back0.p); camL.copy(back0.l); settle(n); };
         wa.href=n.u; warp.classList.add('ask'); wa.onclick=function(){ setTimeout(done,300); }; document.getElementById('warpX').onclick=done; },red?200:1100); }); }); }
-document.getElementById('atBack').onclick=function(){ if(lstEl._max){ lstEl._max=false; atmEl.classList.remove('on'); lstEl.classList.add('on'); return; } if(mirEl._max){ mirEl._max=false; atmEl.classList.remove('on'); mirEl.classList.add('on'); return; } /* группы MAX открыты из мира Спектра - назад в мир */
+document.getElementById('atBack').onclick=function(){ tShut(atmEl,atBk); }; function atBk(){ if(lstEl._max){ lstEl._max=false; atmEl.classList.remove('on'); lstEl.classList.add('on'); return; } if(mirEl._max){ mirEl._max=false; atmEl.classList.remove('on'); mirEl.classList.add('on'); return; } /* группы MAX открыты из мира Спектра - назад в мир */
   flashOn('rgba(134,239,172,.85)',function(){ atmEl.classList.remove('on'); backB.classList.add('on'); settle(byId.max); flashOff(); }); };
 /* мир планеты: полки из того, что она держит (хранилище - полка, его спутники - кнопки; одиночная планета - полка с одной кнопкой) */
 var mirEl=document.getElementById('mir'), MIR_ORD=['kruzhki','kursy','social','vsoc'];
@@ -1049,7 +1332,7 @@ function mirItem(m,i){ var ini=m.n.split(':')[0].replace(/[^А-ЯЁA-Zа-яё0-9
   return '<span class="av soon" '+st0+'><i>'+ini+'</i>'+nm+'<small>скоро</small></span>'; }
 function mirShow(n){ var W=n.m, ks=kidsM(W.id).filter(function(m){ return !WORLD[m.id]&&!PROMO[m.id]; }), h='';
   ks.sort(function(a,b){ var x=MIR_ORD.indexOf(a.id), y=MIR_ORD.indexOf(b.id); return (x<0?99:x)-(y<0?99:y); });
-  if(W.url) h+='<a class="big" href="'+esc(W.url)+'" data-mu="'+W.id+'">Открыть дашборд: расписание, часы, новости</a>';
+  document.getElementById('mirG').innerHTML=W.url?'<a class="big" href="'+esc(W.url)+'" data-mu="'+W.id+'">Открыть дашборд: расписание, часы, новости</a>':''; /* 08.12: над колонками, а не в них */
   ks.forEach(function(s){ var it=kidsM(s.id).slice(); if(s.id==='kruzhki') it=Object.keys(PROMO).map(byIdM).filter(Boolean).concat(it); /* кружки со своей планетой есть и в списке */
     if(!s.on&&!it.length) it=[s];
     if(!it.length){ h+='<section class="shelf"><h3>'+esc(s.n)+'</h3>'+(s.url||s.html?'<div>'+mirItem(s,0)+'</div>':'<p class="idea">'+(s.id==='idea1'?'Есть идея или свой проект? Пиши нам - подключим к порталу.':'Скоро здесь появится')+'</p>')+'</section>'; return; }
@@ -1057,14 +1340,14 @@ function mirShow(n){ var W=n.m, ks=kidsM(W.id).filter(function(m){ return !WORLD
   document.getElementById('mirT').textContent=W.n; document.getElementById('mirP').textContent=W.id==='irtysh'?'Село, его группы и фото':W.id==='spektr'?'Кружки, курсы и соцсети - всё здесь':'Всё про '+W.n;
   document.getElementById('mirL').innerHTML=h||'<p class="idea">Пока пусто</p>';
   mirEl.style.setProperty('--mc',W.c); var ph=W.id==='irtysh'?(window.VILLAGE||'selo.jpg'):''; mirEl.style.setProperty('--photo',ph?'url("'+ph+'")':'none');
-  mirEl._n=n; mirEl.classList.add('on'); mirEl.querySelector('.atin').scrollTop=0; }
+  mirEl._n=n; tGeo(mirEl); void mirEl.offsetWidth; mirEl.classList.add('on'); mirEl.querySelector('.atin').scrollTop=0; }
 mirEl.addEventListener('click',function(e){ var a=e.target.closest&&e.target.closest('a'); if(!a) return;
   if(a.hasAttribute('data-lk')){ e.preventDefault(); var q=byIdM(a.getAttribute('data-lk')); if(q) lkAsk(q,q.url?null:function(){ mirShow(mirEl._n); }); return; }
   if(a.hasAttribute('data-max')){ e.preventDefault(); mirEl._max=true; mirEl.classList.remove('on'); atmEl.classList.add('on'); return; }
   if(a.hasAttribute('data-pg')){ e.preventDefault(); var m=byIdM(a.getAttribute('data-pg')); if(m) pageShow(m,function(){}); return; }
   var u=a.getAttribute('href'), n=mirEl._n; if(window.OPEN_SAME&&SITE&&(u.indexOf(A0)===0||u.indexOf(A_GV)===0||u.indexOf(location.origin+'/')===0)){ e.preventDefault(); /* свои сайты - в этом окне, по "назад" вернёмся к этой планете */
     try{ sessionStorage.setItem('irtysh_ret',n.id); }catch(x){} window.__ret=function(){ mirEl.classList.remove('on'); cqSnap=true; settle(n); }; location.href=u; } });
-document.getElementById('mirBack').onclick=function(){ var n=mirEl._n; flashOn((n&&n.c||'#ffd36e')+'dd',function(){ mirEl.classList.remove('on'); backB.classList.add('on'); if(n&&byId[n.id]) settle(byId[n.id]); flashOff(); }); };
+document.getElementById('mirBack').onclick=function(){ tShut(mirEl,mirBk); }; function mirBk(){ var n=mirEl._n; flashOn((n&&n.c||'#ffd36e')+'dd',function(){ mirEl.classList.remove('on'); backB.classList.add('on'); if(n&&byId[n.id]) settle(byId[n.id]); flashOff(); }); };
 /* 27.11.2026 вид списком: все планеты строками, у каждой обычная ссылка (полный адрес). Порядок - как в карте: крупные планеты, под мирами - что у них внутри */
 var lstB=document.getElementById('lstB'), lstEl=document.getElementById('lst');
 function lstUI(){ var z=document.getElementById('zm').classList.contains('on'), ok=!EDW&&(st==='gate'&&introSeen||(inside.visible&&(st==='over'||st==='node'||st==='top')));
@@ -1082,11 +1365,11 @@ function lstShow(){ var top=[], h='', seen={};
   var pl=top.filter(function(m){ return !WORLD[m.id]&&m.id!=='help'; }).concat(top.filter(function(m){ return m.id==='help'; })); /* "Поддержать" - в конце */
   top.filter(function(m){ return WORLD[m.id]; }).forEach(function(W){ var it=[];
     (function walk(id,d){ kidsM(id).forEach(function(m){ if(WORLD[m.id]||PROMO[m.id]||d>60) return; if(kidsM(m.id).length) walk(m.id,d+1); else it.push(m); }); })(W.id,0);
-    h+='<div class="lg"><h3>'+esc(W.n)+'</h3>'+(W.url?lstRow(W):'')+it.map(function(m){ return lstRow(m,!!W.url); }).join('')+'</div>'; });
-  h='<div class="lg"><h3>Планеты</h3>'+pl.map(function(m){ return lstRow(m); }).join('')+'</div>'+h;
-  document.getElementById('lstL').innerHTML=h; lstEl.classList.add('on'); lstEl.querySelector('.atin').scrollTop=0; }
+    h+='<div class="lg"><h3>'+esc(W.n)+'</h3><div class="its">'+(W.url?lstRow(W):'')+it.map(function(m){ return lstRow(m,!!W.url); }).join('')+'</div></div>'; });
+  h='<div class="lg"><h3>Планеты</h3><div class="its">'+pl.map(function(m){ return lstRow(m); }).join('')+'</div></div>'+h;
+  document.getElementById('lstL').innerHTML=h; tGeo(lstEl); void lstEl.offsetWidth; lstEl.classList.add('on'); lstEl.querySelector('.atin').scrollTop=0; }
 lstB.onclick=function(){ if(fly) return; lstShow(); };
-document.getElementById('lstBack').onclick=function(){ lstEl.classList.remove('on'); };
+document.getElementById('lstBack').onclick=function(){ tShut(lstEl,function(){ lstEl.classList.remove('on'); }); };
 lstEl.addEventListener('click',function(e){ var a=e.target.closest&&e.target.closest('a'); if(!a) return;
   if(a.hasAttribute('data-lk')){ e.preventDefault(); var q=byIdM(a.getAttribute('data-lk')); if(q) lkAsk(q,q.url?null:function(){ lstShow(); }); return; }
   if(a.hasAttribute('data-max')){ e.preventDefault(); lstEl._max=true; lstEl.classList.remove('on'); atmEl.classList.add('on'); return; }
@@ -1664,7 +1947,7 @@ function frame(){ if(document.hidden){ asleep=true; return; } var rdt=clock.getD
     el.style.transform='translate('+ax+'px,'+ay+'px)'; });
   if(inside.visible&&!fly&&(st==='node'||st==='over')){ farP.getWorldPosition(v); v.project(C); var fon=v.z<1&&Math.abs(v.x)<1&&Math.abs(v.y)<1; farL.style.opacity=fon?1:0; farL.style.pointerEvents=fon?'auto':'none';
     if(fon) farL.style.transform='translate('+((v.x*.5+.5)*innerWidth)+'px,'+((-v.y*.5+.5)*innerHeight+26)+'px) translate(-50%,0)'; } else { farL.style.opacity=0; farL.style.pointerEvents='none'; }
-  requestAnimationFrame(frame); }
+  thrUI(); requestAnimationFrame(frame); }
 if(/[?&]dbg/.test(location.search)) window.__dbg={lock:function(pw){ return lkHash(pw).then(function(h){ MAP.lock=h; glkCheck(); }); },comet:function(){ TRAILS[3].t=0; },seen:function(){ return introSeen; },camP:camP,S:S,gate:gate,tap:function(id){ tapNode(id); },st:function(){ return st; },map:function(){ return MAP; },info:function(){ return {st:st,cur:cur&&cur.id,sel:sel&&sel.id,aim:aim&&aim.id,kind:byId.kursy&&byId.kursy.kind}; },cam:function(){ return [camP.x,camP.y,camP.z,ovR]; },ks:function(){ return kSel; },mv:function(id,x,y){ kMove(byId[id],x,y); },kd:function(){ return !!kdrag; },k:function(id){ return byId[id]&&byId[id].k; },
   scr:function(id){ var n=byId[id]; if(!n) return null; n.g.getWorldPosition(v); v.project(C); return [(v.x*.5+.5)*innerWidth,(-v.y*.5+.5)*innerHeight,v.z]; }};
 try{ inside.visible=true; R.compile(S,C); }catch(e){} inside.visible=false;
@@ -1700,5 +1983,31 @@ window.PORTAL_JOIN=function(a){ if(!Array.isArray(a)||!a.length) return null; va
       if(t){ try{ x=JSON.parse(t)||{}; }catch(e){ x={}; } }
       try{ localStorage.setItem(K,JSON.stringify(x)); }catch(e){} go(x); }).catch(function(){ go(c); });
   setTimeout(function(){ go(c); },1500); /* сначала ждём свежую карту с сервера (обычно доли секунды), старая копия - только если сервер молчит */
+})();
+</script>
+<script>
+/* 08.12.2026 образец "Тритикум": "Назад" со стрелкой (линия под словом огибает его дугой и становится стрелкой), покачивание окна пароля при ошибке */
+(function(){ var NS='http://www.w3.org/2000/svg', HOV=!matchMedia('(hover:none)').matches;
+  function fx(el){ var tx=el.querySelector('.tx'); if(!tx||!tx.firstChild) return; var old=el.querySelector('.fx'); if(old) old.remove();
+    var er=el.getBoundingClientRect(), r=tx.getBoundingClientRect(); if(!r.width) return;
+    var x0=r.left-er.left, y0=r.top-er.top, h=r.height, ls=parseFloat(getComputedStyle(tx).letterSpacing)||0;
+    var svg=document.createElementNS(NS,'svg'); svg.setAttribute('class','fx'); svg.setAttribute('width',er.width+12); svg.setAttribute('height',er.height);
+    var ln=document.createElementNS(NS,'path'); ln.setAttribute('class','ln'); svg.appendChild(ln);
+    var nd=tx.firstChild, rg=document.createRange(); rg.setStart(nd,nd.length-1); rg.setEnd(nd,nd.length); var lr=rg.getBoundingClientRect();
+    var yb=y0+h+5, gr=lr.left-er.left+lr.width-ls, mid=lr.left-er.left+(lr.width-ls)/2, yt=y0-5, turn=gr+6;
+    ln.setAttribute('d','M'+x0+' '+yb+'H'+turn+'C'+(turn+7)+' '+yb+' '+(turn+7)+' '+yt+' '+turn+' '+yt+'H'+mid);
+    var hd=document.createElementNS(NS,'path'); hd.setAttribute('class','hd'); hd.setAttribute('d','M'+(mid+4.5)+' '+(yt-3.5)+'L'+mid+' '+yt+'L'+(mid+4.5)+' '+(yt+3.5)); svg.appendChild(hd);
+    el.insertBefore(svg,el.firstChild); var L=ln.getTotalLength(); ln.style.strokeDasharray=L+' '+L; ln.style.strokeDashoffset=L; }
+  function all(){ if(HOV) document.querySelectorAll('.back').forEach(fx); }
+  window.__fxAll=all; (document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(all);
+  var w=innerWidth; addEventListener('resize',function(){ if(innerWidth!==w){ w=innerWidth; all(); } });
+  /* ПК: стрелка готова заранее (кнопка могла быть скрыта) */
+  document.addEventListener('pointerover',function(e){ var b=e.target.closest&&e.target.closest('.back'); if(b&&HOV&&!b.querySelector('.fx')) fx(b); });
+  /* телефон: по нажатию стрелка быстро прорисовывается (.34 с) и уходит; постоянной линии нет */
+  document.addEventListener('pointerdown',function(e){ var b=e.target.closest&&e.target.closest('.back'); if(!b||HOV) return; fx(b); void b.offsetWidth; b.classList.add('tap');
+    clearTimeout(b._t); b._t=setTimeout(function(){ b.classList.remove('tap'); var f=b.querySelector('.fx'); f&&f.remove(); },1100); },true);
+  /* ошибка пароля: мягкое покачивание окна, без красного */
+  ['glkE','lkE'].forEach(function(id){ var e=document.getElementById(id); if(!e||!window.MutationObserver) return; var box=e.closest('.mp');
+    new MutationObserver(function(){ if(!e.textContent) return; box.classList.remove('shake'); void box.offsetWidth; box.classList.add('shake'); setTimeout(function(){ box.classList.remove('shake'); },450); }).observe(e,{childList:true,characterData:true,subtree:true}); });
 })();
 </script>
